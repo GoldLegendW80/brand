@@ -1,6 +1,6 @@
 # Brand
 
-[![skills.sh](https://skills.sh/b/<your-handle>/brand)](https://skills.sh/<your-handle>/brand)
+[![skills.sh](https://skills.sh/b/GoldLegendW80/brand)](https://skills.sh/GoldLegendW80/brand)
 
 Give your AI coding agent a brand — get **anything on-brand** back. Two agent skills for
 [skills.sh](https://www.skills.sh): **`/make-brand`** builds a complete, render-safe brand kit for any
@@ -26,11 +26,10 @@ artifact you can open: self-contained HTML, baked PNG/PDF, a `.pptx`, a tokens f
 ## Install
 
 ```bash
-npx skills add <your-handle>/brand
+npx skills add GoldLegendW80/brand
 ```
 
-This copies **both** skills into your agent. Replace `<your-handle>` with the handle the bundle is
-published under (set on publish to skills.sh).
+This copies **both** skills into your agent.
 
 ## Use
 
@@ -74,7 +73,7 @@ From one kit, any of these — each driven by the kit's palette, fonts, logo, an
 - **Copy** — marketing copy written in the brand's voice (the `editorial/` engine is the source of tone).
 - **Dev tokens** — design tokens for your codebase: CSS custom properties, a Tailwind theme, and W3C `design-tokens.json`.
 - **Video handoff** — a `brief.json` (with `style.design_md` wired to the kit) handed to
-  [`/make-video`](https://github.com/<your-handle>/llm-video-maker) to render an MP4.
+  [`/make-video`](https://github.com/GoldLegendW80/llm-video-maker) to render an MP4.
 
 > All seven surfaces ship today as generators under `skills/use-brand/scripts/` — `tokens.mjs`,
 > `web.mjs`, `social.mjs`, `deck.mjs`, `pdf.mjs`, `copy.mjs`, `video-brief.mjs` — on top of the shared
@@ -100,7 +99,7 @@ into a single `brandContext` (palette · fonts · logos · backgrounds · mockup
 signature devices) so every deliverable themes itself the same way — no surface hardcodes a hex or a
 font name; they all pull from CSS variables, so any kit drops in cleanly.
 
-The bundle pairs with [llm-video-maker](https://github.com/<your-handle>/llm-video-maker): `/use-brand`
+The bundle pairs with [llm-video-maker](https://github.com/GoldLegendW80/llm-video-maker): `/use-brand`
 emits a video `brief.json` with `style.design_md` pointed at the kit, and `/make-video` adopts that
 design verbatim to render the MP4.
 
