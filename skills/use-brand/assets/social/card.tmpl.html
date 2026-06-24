@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>social card</title>
+<!-- card.tmpl.html — SIZE-AGNOSTIC on-brand social / OG card. Root is 100vw x 100vh; ALL sizing in
+     vmin / % / clamp so the same template composes at 1200x630, 1080x1080 and 1080x1920. Self-
+     contained: fonts/logo/background are inlined by social.mjs. Tokens replaced by the generator
+     (each appears EXACTLY ONCE below, never in this comment): ROOTVARS FONTS LOGO BG KICKER TITLE
+     SUBTITLE BADGE. Theme is 100% from CSS vars — drop in any kit and it re-skins.
+     Signature-device slots (the agent filling content may deploy these): KICKER = a mono path-stamp
+     (id/section) with the slash in --acc; TITLE = display headline, focal punctuation in bold;
+     BADGE = a corner pill (status / CTA). -->
+<style>
+:root{ {{ROOTVARS}} }
+{{FONTS}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:var(--fm),ui-monospace,monospace;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  overflow:hidden;
+}
+/* ---- stage: the whole viewport is the card ---- */
+.card{position:relative;width:100vw;height:100vh;overflow:hidden;
+  /* a touch of margin scales with the smaller edge so OG (wide) and story (tall) both breathe */
+  --pad:clamp(34px,6.4vmin,84px);
+  --rule:max(1px,.18vmin);
+}
+/* atmospheric brand ground (PNG) + a paper/ink wash so type always stays legible */
+.bg{position:absolute;inset:0;background:var(--bg) center/cover no-repeat;{{BG}}}
+.wash{position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb,var(--bg) 64%,transparent) 0%,
+      color-mix(in srgb,var(--bg) 18%,transparent) 34%,
+      color-mix(in srgb,var(--bg) 30%,transparent) 60%,
+      color-mix(in srgb,var(--bg) 88%,transparent) 100%);
+}
+/* hairline frame — an intentional alignment grid, not decoration */
+.frame{position:absolute;inset:var(--pad);
+  border:var(--rule) solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:1.6vmin;
+  pointer-events:none;}
+/* corner ticks (mounting-tick idiom) anchor the composition */
+.tick{position:absolute;width:2.4vmin;height:2.4vmin;border:var(--rule) solid var(--acc);opacity:.9}
+.tick.tl{top:calc(var(--pad) - .2vmin);left:calc(var(--pad) - .2vmin);border-right:0;border-bottom:0}
+.tick.br{bottom:calc(var(--pad) - .2vmin);right:calc(var(--pad) - .2vmin);border-left:0;border-top:0}
+
+.inner{position:absolute;inset:0;padding:calc(var(--pad) + 4.2vmin);
+  display:flex;flex-direction:column;}
+
+/* top row: brand lockup */
+.top{display:flex;align-items:center;gap:2vmin;min-height:0}
+.logo{display:flex;align-items:center;height:clamp(34px,7.2vmin,86px)}
+.logo svg{height:100%;width:auto;max-width:46vmin;display:block}
+
+/* kicker — mono path-stamp, accent slash */
+.kicker{font-family:var(--fm),monospace;font-weight:700;
+  font-size:clamp(13px,2.5vmin,30px);letter-spacing:.16em;text-transform:lowercase;
+  color:var(--dim);display:flex;align-items:center;gap:.6em;margin-bottom:2.2vmin}
+.kicker .s{color:var(--acc)}
+.kicker .bar{flex:0 0 auto;width:clamp(22px,4vmin,52px);height:var(--rule);
+  background:color-mix(in srgb,var(--fg) 28%,transparent)}
+
+/* headline block pinned toward the lower third — strongest at thumbnail scale */
+.body{margin-top:auto;display:flex;flex-direction:column;gap:0}
+.title{font-family:var(--fd),system-ui,serif;font-weight:700;
+  font-size:clamp(40px,10.2vmin,150px);line-height:.95;letter-spacing:-.018em;
+  color:var(--fg);max-width:18ch;text-wrap:balance;}
+.title b{color:var(--focal);font-weight:700}
+.title em{font-style:italic;color:var(--focal)}
+.subtitle{font-family:var(--fd),system-ui,serif;font-weight:400;font-style:italic;
+  font-size:clamp(17px,3.2vmin,40px);line-height:1.28;letter-spacing:-.005em;
+  color:color-mix(in srgb,var(--fg) 82%,transparent);
+  max-width:42ch;margin-top:2.6vmin;text-wrap:pretty;}
+
+/* bottom corner badge / CTA pill */
+.foot{margin-top:3.4vmin;display:flex;align-items:center;gap:1.6vmin;flex-wrap:wrap}
+.badge{font-family:var(--fm),monospace;font-weight:700;
+  font-size:clamp(11px,2.1vmin,24px);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--bg);background:var(--acc);
+  padding:.5em 1.05em;border-radius:.55em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sig{font-family:var(--fm),monospace;font-weight:500;
+  font-size:clamp(11px,2.1vmin,24px);letter-spacing:.04em;color:var(--dim);
+  font-variant-numeric:tabular-nums}
+.sig b{color:var(--acc)}
+</style></head>
+<body>
+<div class="card">
+  <div class="bg"></div>
+  <div class="wash"></div>
+  <div class="frame"></div>
+  <span class="tick tl"></span><span class="tick br"></span>
+  <div class="inner">
+    <div class="top"><span class="logo">{{LOGO}}</span></div>
+    <div class="body">
+      {{KICKER}}
+      <h1 class="title">{{TITLE}}</h1>
+      {{SUBTITLE}}
+      <div class="foot">{{BADGE}}</div>
+    </div>
+  </div>
+</div>
+</body></html>

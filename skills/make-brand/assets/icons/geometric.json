@@ -1,0 +1,11 @@
+{
+  "_note": "Neutral geometric icon set for non-dev brands. Inner SVG bodies for a 0 0 120 120 viewBox. Tokens: __ACCENT__ = brand accent fill, __STROKE__ = stroke attribute string. No AI-slop (no 4-point sparkle / glow).",
+  "icon-dot": "<circle cx='60' cy='60' r='22' fill='__ACCENT__'/>",
+  "icon-ring": "<circle cx='60' cy='60' r='30' __STROKE__/>",
+  "icon-square": "<rect x='32' y='32' width='56' height='56' rx='12' __STROKE__/>",
+  "icon-triangle": "<path d='M60 30 L90 84 L30 84 Z' __STROKE__/>",
+  "icon-diamond": "<path d='M60 28 L90 60 L60 92 L30 60 Z' __STROKE__/>",
+  "icon-arrow": "<path d='M32 60 L82 60 M64 44 L84 60 L64 76' __STROKE__/>",
+  "icon-plus": "<path d='M60 34 L60 86 M34 60 L86 60' __STROKE__/>",
+  "icon-bars": "<path d='M40 84 L40 60 M60 84 L60 44 M80 84 L80 52' __STROKE__/>"
+}

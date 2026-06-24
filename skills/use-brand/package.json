@@ -1,0 +1,11 @@
+{
+  "name": "use-brand",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Consume a brand kit (brand/<id>/) and render any on-brand deliverable — website, deck, PDF, social/OG cards, marketing copy, dev tokens, or a video brief.",
+  "devDependencies": {
+    "playwright-core": "^1.48.0",
+    "pptxgenjs": "^3.12.0"
+  }
+}

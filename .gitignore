@@ -1,0 +1,20 @@
+# deps
+node_modules/
+.pnpm-store/
+
+# generated brand kits + deliverables (don't ship working output)
+brand/
+out/
+_verify/
+deliverables/
+
+# build-time runtime
+.video-maker/
+
+# os / editor
+.DS_Store
+*.log
+.env
+.env.*
+.gstack/
+skills-lock.json

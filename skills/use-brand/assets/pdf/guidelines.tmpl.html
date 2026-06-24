@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- guidelines.tmpl.html — auto-built BRAND GUIDELINES PDF, generated from the kit alone (pdf.mjs --kind guidelines).
+     Sections: cover · palette swatch grid · typography specimen · logo gallery · voice principles · signature devices.
+     Tokens filled by pdf.mjs: {{ROOTVARS}} {{FACE}} {{LANG}} {{TITLE}} {{NAME}} {{TAGLINE}} {{VERSION}} {{DATE}}
+       {{LOGO}} {{KICKER}} {{SWATCHES}} {{TYPE_DISPLAY}} {{TYPE_MONO}} {{LOGO_GALLERY}} {{VOICE}} {{DEVICES}}
+     Everything themes from CSS vars — never hardcode a hex or family. Print target: Chrome print-to-PDF.
+     Running header (brand) + page numbers come from pdf.mjs headerTemplate/footerTemplate, not this file. -->
+<html lang="{{LANG}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} — brand guidelines</title>
+<style>
+:root{ {{ROOTVARS}} }
+{{FACE}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:var(--bg);color:var(--fg);font-family:var(--fd),system-ui,serif;font-size:11pt;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ---- section scaffolding ---- */
+.page{padding:0.55in 0.85in;break-after:page}
+.page:last-child{break-after:auto}
+.lbl{font-family:var(--fm),ui-monospace,monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+  padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}
+.lbl .n{color:var(--focal)}
+.note{font-family:var(--fm),ui-monospace,monospace;font-size:9.5pt;color:var(--dim);line-height:1.65;margin-top:16px;max-width:64ch}
+
+/* ---- cover ---- */
+.cover{position:relative;height:9.7in;display:flex;flex-direction:column;padding:0.95in 0.9in;
+  background:linear-gradient(180deg, color-mix(in srgb,var(--bg2) 75%, var(--bg)), var(--bg));overflow:hidden;break-after:page}
+.cover .rule{position:absolute;left:0;right:0;top:0;height:6px;background:var(--acc)}
+.cover .mark{display:flex;align-items:center;gap:14px}
+.cover .mark img{height:40px;width:auto;display:block}
+.cover .mark .tag{font-family:var(--fm),ui-monospace,monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-left:auto}
+.cover h1{font-family:var(--fd),serif;font-weight:700;font-size:clamp(54px,11vw,118px);line-height:.9;letter-spacing:-.02em;margin:auto 0 0}
+.cover h1 .tail{color:var(--focal)}
+.cover .sub{font-family:var(--fd),serif;font-style:italic;font-size:20px;color:var(--dim);margin-top:18px;max-width:56ch}
+.cover .meta{margin-top:34px;display:flex;gap:36px;flex-wrap:wrap;font-family:var(--fm),ui-monospace,monospace;font-size:11px;letter-spacing:.04em;color:var(--dim)}
+.cover .meta b{display:block;color:var(--fg);font-weight:500;margin-top:4px;font-size:13px;letter-spacing:0}
+.cover .rings{position:absolute;right:-90px;top:42%;width:300px;height:300px;opacity:.6}
+.cover .rings i{position:absolute;inset:0;border:1px solid var(--line);border-radius:50%}
+.cover .rings i:nth-child(2){inset:38px;border-color:color-mix(in srgb,var(--focal) 40%,transparent)}
+.cover .rings i:nth-child(3){inset:78px}
+
+/* ---- palette ---- */
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;break-inside:avoid}
+.sw .chip{height:96px}
+.sw .meta{padding:11px 13px;background:var(--panel)}
+.sw .hex{font-family:var(--fm),ui-monospace,monospace;font-size:12px;color:var(--fg);font-variant-numeric:tabular-nums;text-transform:uppercase}
+.sw .role{font-family:var(--fm),ui-monospace,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+
+/* ---- typography ---- */
+.tcard{border:1px solid var(--line);border-radius:14px;padding:26px 30px;background:var(--panel);margin-bottom:14px;break-inside:avoid}
+.tcard .tlab{font-family:var(--fm),ui-monospace,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--data);margin-bottom:16px;
+  display:flex;justify-content:space-between}
+.d-xl{font-family:var(--fd),serif;font-weight:700;font-size:60px;line-height:.96;letter-spacing:-.02em}
+.d-lg{font-family:var(--fd),serif;font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.01em;margin-top:14px}
+.d-it{font-family:var(--fd),serif;font-style:italic;font-size:22px;color:var(--dim);margin-top:12px}
+.d-glyph{font-family:var(--fd),serif;font-size:22px;color:var(--dim);margin-top:16px;letter-spacing:.04em}
+.m-row{font-family:var(--fm),ui-monospace,monospace;font-variant-numeric:tabular-nums;line-height:1.9}
+.m-lg{font-size:30px;color:var(--fg)}.m-lg .f{color:var(--focal)}
+.m-code{font-size:14px;margin-top:8px;color:var(--dim)}.m-code .k{color:var(--data)}.m-code .v{color:var(--focal)}
+.m-glyph{font-family:var(--fm),ui-monospace,monospace;font-size:16px;color:var(--dim);margin-top:14px;letter-spacing:.05em}
+
+/* ---- logo gallery ---- */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gcell{border:1px solid var(--line);border-radius:12px;min-height:130px;display:flex;align-items:center;justify-content:center;
+  padding:22px;position:relative;background:var(--bg2);break-inside:avoid}
+.gcell.ink{background:var(--fg)}
+.gcell.acc{background:var(--acc)}
+.gcell img{max-width:100%;max-height:78px;display:block}
+.gcell .cap{position:absolute;bottom:8px;left:12px;font-family:var(--fm),ui-monospace,monospace;font-size:9.5px;color:var(--dim)}
+.gcell.ink .cap,.gcell.acc .cap{color:color-mix(in srgb,var(--bg) 80%,transparent)}
+
+/* ---- voice ---- */
+.voice{border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:24px 28px;background:var(--panel)}
+.voice .v-lead{font-family:var(--fd),serif;font-style:italic;font-size:18px;line-height:1.55;color:var(--fg)}
+.voice .v-body{margin-top:14px;font-size:10.5pt;line-height:1.7;color:var(--dim)}
+.voice .v-body p{margin:8px 0}
+.voice .v-body strong{color:var(--fg);font-weight:700}
+
+/* ---- signature devices ---- */
+.dev{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:var(--panel);break-inside:avoid}
+.dcard .tag{font-family:var(--fm),ui-monospace,monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--focal)}
+.dcard .nm{font-family:var(--fd),serif;font-weight:700;font-size:21px;margin-top:9px;letter-spacing:-.01em}
+.dcard .ro{font-size:10pt;color:var(--dim);margin-top:7px;line-height:1.55}
+.dcard .ro .x{color:var(--fg)}
+.empty{font-family:var(--fm),ui-monospace,monospace;font-size:10pt;color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:20px}
+</style></head>
+<body>
+  <!-- COVER -->
+  <section class="cover">
+    <div class="rule"></div>
+    <div class="mark">{{LOGO}}<span class="tag">brand guidelines · v{{VERSION}}</span></div>
+    <div class="rings"><i></i><i></i><i></i></div>
+    <h1>{{NAME}}<span class="tail">.</span></h1>
+    <div class="sub">{{TAGLINE}}</div>
+    <div class="meta">
+      <span>kicker<b>{{KICKER}}</b></span>
+      <span>version<b>v{{VERSION}}</b></span>
+      <span>generated<b>{{DATE}}</b></span>
+    </div>
+  </section>
+
+  <!-- PALETTE -->
+  <section class="page">
+    <div class="lbl"><span>Palette <span class="n">— role-locked</span></span><span>01</span></div>
+    <div class="pal">{{SWATCHES}}</div>
+    <div class="note">Each color is role-locked: bg and fg carry most of every surface; accents are deployed sparingly as focal hits. Honor the kit's accent mode — ration solids, never sprinkle.</div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section class="page">
+    <div class="lbl"><span>Typography <span class="n">— vendored specimen</span></span><span>02</span></div>
+    <div class="tcard">{{TYPE_DISPLAY}}</div>
+    <div class="tcard">{{TYPE_MONO}}</div>
+    <div class="note">Display sets every human sentence — headlines, the wordmark. Mono carries everything machine: labels, code, metadata, and every number (tabular-nums, one focal digit). Never set body copy in mono or hero figures in display.</div>
+  </section>
+
+  <!-- LOGO GALLERY -->
+  <section class="page">
+    <div class="lbl"><span>Logo system <span class="n">— outlined marks</span></span><span>03</span></div>
+    <div class="gal">{{LOGO_GALLERY}}</div>
+    <div class="note">Outlined SVGs, font-independent. Clear space ≥ cap height. Never add a glow, drop-shadow, or gradient; never recolor the mark off-brand; never re-typeset the wordmark in live text.</div>
+  </section>
+
+  <!-- VOICE -->
+  <section class="page">
+    <div class="lbl"><span>Voice <span class="n">— how it speaks</span></span><span>04</span></div>
+    {{VOICE}}
+  </section>
+
+  <!-- SIGNATURE DEVICES -->
+  <section class="page">
+    <div class="lbl"><span>Signature devices <span class="n">— the unmistakable layer</span></span><span>05</span></div>
+    <div class="dev">{{DEVICES}}</div>
+    <div class="note">Use at least one per surface. These are what keep the brand from reading as generic — deploy them deliberately, never decoratively.</div>
+  </section>
+</body></html>

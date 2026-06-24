@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} — {{HEADLINE}}</title>
+{{ACCENT_ROLE_NOTE}}
+<style>
+:root{{{ROOTVARS}}}
+{{FONTS}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--fm),ui-monospace,monospace;-webkit-font-smoothing:antialiased;line-height:1.5}
+.disp{font-family:var(--fd),system-ui,sans-serif}
+.mono{font-family:var(--fm),ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.eyebrow{font-family:var(--fm),monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.eyebrow .s{color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:.5em;font-family:var(--fm),monospace;font-size:13px;letter-spacing:.04em;font-weight:700;
+  color:var(--bg);background:var(--acc);padding:13px 22px;border-radius:8px;border:1px solid transparent;transition:transform .18s,opacity .18s;will-change:transform}
+.btn:hover{transform:translateY(-1px);opacity:.94}
+.btn.ghost{color:var(--fg);background:transparent;border:1px solid var(--line)}
+.btn .arr{transition:transform .18s}.btn:hover .arr{transform:translateX(2px)}
+
+/* header */
+header{position:sticky;top:0;z-index:30;backdrop-filter:saturate(140%) blur(8px);
+  background:color-mix(in srgb, var(--bg) 82%, transparent);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:24px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand svg{height:30px;width:auto;display:block}
+.brand .nm{font-family:var(--fd),sans-serif;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.links{display:flex;gap:26px;margin-left:14px}
+.links a{font-family:var(--fm),monospace;font-size:13px;color:var(--dim);transition:color .15s}
+.links a:hover{color:var(--fg)}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+@media(max-width:760px){.links{display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .bg{position:absolute;inset:0;{{BGLAYER}};z-index:0}
+.hero .scrim{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(100deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 52%, transparent 100%)}
+.hero .inner{position:relative;z-index:2;padding:104px 0 96px;max-width:760px}
+.hero h1{font-family:var(--fd),sans-serif;font-weight:700;font-size:clamp(44px,7vw,88px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0}
+.hero h1 .foc{color:var(--acc)}
+.hero .sub{font-family:var(--fd),sans-serif;font-size:clamp(17px,2.3vw,22px);line-height:1.45;color:var(--fg);opacity:.82;margin-top:22px;max-width:54ch}
+.hero .cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.hero .meta{margin-top:40px;display:flex;gap:28px;flex-wrap:wrap;font-family:var(--fm),monospace;font-size:12px;color:var(--dim)}
+.hero .meta b{color:var(--fg);font-weight:700}
+
+/* features */
+.section{padding:92px 0}
+.section .lbl{font-family:var(--fm),monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  border-bottom:1px solid var(--line);padding-bottom:12px}
+.section .lbl .s{color:var(--acc)}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+@media(max-width:860px){.feat{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:28px 26px;
+  display:flex;flex-direction:column;gap:12px;min-height:200px}
+.card .k{font-family:var(--fm),monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.card h3{font-family:var(--fd),sans-serif;font-weight:700;font-size:23px;letter-spacing:-.01em;margin-top:4px}
+.card p{font-size:14.5px;line-height:1.65;color:var(--dim)}
+.card .tick{margin-top:auto;font-family:var(--fm),monospace;font-size:12px;color:var(--dim)}
+
+/* stats band */
+.band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:64px 0}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.stat .n{font-family:var(--fd),sans-serif;font-weight:700;font-size:clamp(38px,5vw,58px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .n .u{color:var(--acc)}
+.stat .c{font-family:var(--fm),monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:12px}
+
+/* closing CTA */
+.close{position:relative;overflow:hidden;padding:104px 0;text-align:left}
+.close .bg{position:absolute;inset:0;{{BGLAYER}};opacity:.5;z-index:0}
+.close .scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,var(--bg),color-mix(in srgb,var(--bg) 55%,transparent))}
+.close .inner{position:relative;z-index:2;max-width:680px}
+.close h2{font-family:var(--fd),sans-serif;font-weight:700;font-size:clamp(32px,4.6vw,54px);line-height:1.02;letter-spacing:-.02em}
+.close h2 .foc{color:var(--acc)}
+.close p{font-family:var(--fd),sans-serif;font-size:18px;color:var(--dim);margin-top:16px;max-width:48ch}
+.close .cta-row{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:44px 0 56px}
+.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.foot .b{display:flex;align-items:center;gap:10px}
+.foot .b svg{height:24px;width:auto}
+.foot .b .nm{font-family:var(--fd),sans-serif;font-weight:700;font-size:15px}
+.foot .meta{font-family:var(--fm),monospace;font-size:12px;color:var(--dim);line-height:1.9;text-align:right}
+@media(max-width:560px){.foot .meta{text-align:left}}
+</style></head>
+<body>
+
+<header><div class="wrap"><nav class="nav">
+  <a class="brand" href="#top">{{LOGO}}<span class="nm">{{NAME}}</span></a>
+  <div class="links">
+    <a href="#features">Features</a>
+    <a href="#proof">Proof</a>
+    <a href="#start">Start</a>
+  </div>
+  <div class="right">
+    <a class="btn ghost" href="#start">Sign in</a>
+    <a class="btn" href="#start">{{CTA}} <span class="arr">→</span></a>
+  </div>
+</nav></div></header>
+
+<main id="top">
+
+  <!-- HERO — deploy the kit's hero device / path-stamp eyebrow here -->
+  <section class="hero">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="wrap"><div class="inner">
+      <div class="eyebrow">{{EYEBROW}} <span class="s">/</span></div>
+      <h1>{{HEADLINE}}</h1>
+      <p class="sub">{{SUBHEAD}}</p>
+      <div class="cta-row">
+        <a class="btn" href="#start">{{CTA}} <span class="arr">→</span></a>
+        <a class="btn ghost" href="#features">See how it works</a>
+      </div>
+      <div class="meta">
+        <span><b>{{NAME}}</b> · {{TAGLINE}}</span>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- FEATURES — mono eyebrows; one focal accent per card -->
+  <section class="section" id="features"><div class="wrap">
+    <div class="lbl">What you get <span class="s">/</span></div>
+    <div class="feat">
+      <article class="card">
+        <div class="k">01 · Built right</div>
+        <h3>Designed end to end</h3>
+        <p>Replace this copy with a real capability. Keep one focal accent per card; let the panel and ink carry the weight.</p>
+        <div class="tick">→ a concrete outcome</div>
+      </article>
+      <article class="card">
+        <div class="k">02 · Proven</div>
+        <h3>Shipped, not promised</h3>
+        <p>Lead with evidence — a number, a screen, a receipt. The mono label is the system; the headline is the person.</p>
+        <div class="tick">→ a concrete outcome</div>
+      </article>
+      <article class="card">
+        <div class="k">03 · Legible</div>
+        <h3>Yours to keep</h3>
+        <p>Clean, documented, handed over. State the promise plainly; skip hype vocabulary.</p>
+        <div class="tick">→ a concrete outcome</div>
+      </article>
+    </div>
+  </div></section>
+
+  <!-- PROOF — tnum figures; treat each number as a hero (kit's stat device) -->
+  <section class="band" id="proof"><div class="wrap">
+    <div class="stats">
+      <div class="stat"><div class="n">10<span class="u">+</span></div><div class="c">years shipped</div></div>
+      <div class="stat"><div class="n">99.<span class="u">9</span>%</div><div class="c">uptime</div></div>
+      <div class="stat"><div class="n">48</div><div class="c">projects live</div></div>
+      <div class="stat"><div class="n">1</div><div class="c">careful hand</div></div>
+    </div>
+  </div></section>
+
+  <!-- CLOSING CTA -->
+  <section class="close" id="start">
+    <div class="bg" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="wrap"><div class="inner">
+      <h2>Ready when you <span class="foc">are.</span></h2>
+      <p>{{SUBHEAD}}</p>
+      <div class="cta-row">
+        <a class="btn" href="#">{{CTA}} <span class="arr">→</span></a>
+        <a class="btn ghost" href="#">Talk to us</a>
+      </div>
+    </div></div>
+  </section>
+
+</main>
+
+<footer><div class="wrap"><div class="foot">
+  <a class="b" href="#top">{{LOGO}}<span class="nm">{{NAME}}</span></a>
+  <div class="meta">
+    {{TAGLINE}}<br>
+    © {{YEAR}} {{NAME}}. All rights reserved.
+  </div>
+</div></div></footer>
+
+</body></html>

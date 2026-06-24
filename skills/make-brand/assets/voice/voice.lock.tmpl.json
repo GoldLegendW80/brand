@@ -1,0 +1,33 @@
+{
+  "_comment": "Engine-agnostic brand narration lock. voice-scaffold.mjs fills id/name/language/mode/persona from brand.spec.json. mode 'clone' needs a user reference clip + the opt-in local runtime (see VOICE-SETUP.md); mode 'tts-preset' is the zero-setup default. The output contract + captions config are universal.",
+  "id": "brand-voice",
+  "name": "Brand voice",
+  "language": "en",
+  "mode": "tts-preset",
+  "persona": "",
+  "reference_clip": null,
+  "reference_notes": "",
+  "synthesis_unit": "whole scene, ONE generate() call (per-sentence calls cause pitch/pace jumps)",
+  "output": { "sample_rate": 24000, "channels": 1, "peak_normalize": 0.89, "format": "wav", "per_scene": "assets/audio/sNN.wav + durations.json", "duck_under_music_db": -18 },
+  "captions": { "engine": "faster-whisper", "model": "small", "word_timestamps": true, "note": "real per-word timing for karaoke; never hand-distribute" },
+  "engines": {
+    "clone": {
+      "engine": "chatterbox",
+      "runtime": "mlx-audio (Apple Silicon / MLX), fully local",
+      "model": "mlx-community/chatterbox-fp16",
+      "aux_models": ["mlx-community/S3TokenizerV2 (auto-pulled)"],
+      "params": { "exaggeration": 0.25, "cfg_weight": 0.5, "temperature": 0.8, "max_tokens": 4096 },
+      "license": "Chatterbox weights CC-BY-NC (non-commercial)",
+      "requires": "a reference clip >= ~15s + Apple Silicon; opt-in runtime, NOT bundled — see VOICE-SETUP.md"
+    },
+    "tts": {
+      "engine": "kokoro",
+      "voice": "af_heart",
+      "alternatives": [
+        { "engine": "edge-tts", "voice": "<locale>Neural", "rate": "+0%", "pitch": "+0Hz", "note": "Azure neural; pick a voice for the language" },
+        { "engine": "voxtral", "model": "mlx-community/Voxtral-4B-TTS-2603-mlx-bf16", "preset": "<lang>_male", "license": "CC-BY-NC" }
+      ],
+      "license": "varies by engine"
+    }
+  }
+}

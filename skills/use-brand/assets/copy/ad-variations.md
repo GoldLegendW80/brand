@@ -1,0 +1,43 @@
+<!-- AD VARIATIONS — on-brand scaffold. The running /use-brand agent fills every {{SLOT}} in the brand voice. -->
+# Ad variations — {{BRAND}}
+
+<!-- VOICE INPUTS (filled by copy.mjs from the kit — read these before writing) -->
+> **Brand:** {{BRAND}} · **Tagline:** {{TAGLINE}}
+> **Voice lock:** {{VOICE_LOCK}}
+> **Read first (absolute paths):**
+> - Voice & storytelling (editorial 03): {{VOICE_FILE}}
+> - Editorial line (00): {{LINE_FILE}}
+> - LLM playbook + no-slop gate (04): {{PLAYBOOK_FILE}}
+> **Signature devices to deploy where natural:** {{DEVICES}}
+> **Punctuation signature:** {{PUNCT}}
+> **Topic / what's being advertised:** {{TOPIC}}
+
+---
+
+Three distinct variants. Vary the angle (e.g. pain, proof, curiosity), not just the wording.
+Headline ≤ 40 chars · Primary text ≤ 125 chars · CTA = 2–4 words.
+
+## Variant A — {{A_ANGLE}}
+- **Headline:** {{A_HEADLINE}}
+- **Primary text:** {{A_PRIMARY}}
+- **CTA:** {{A_CTA}}
+
+## Variant B — {{B_ANGLE}}
+- **Headline:** {{B_HEADLINE}}
+- **Primary text:** {{B_PRIMARY}}
+- **CTA:** {{B_CTA}}
+
+## Variant C — {{C_ANGLE}}
+- **Headline:** {{C_HEADLINE}}
+- **Primary text:** {{C_PRIMARY}}
+- **CTA:** {{C_CTA}}
+
+---
+
+## VALIDATE (before delivering)
+- [ ] **On-voice** — matches editorial 03 ({{VOICE_FILE}}); reads like the brand, not generic ad-speak.
+- [ ] **No AI-slop / no banned words** — none of the no-slop list ({{PLAYBOOK_FILE}}): no hype vocabulary (revolutionary, cutting-edge, seamless, supercharge, game-changing), no "limited time only" manufactured urgency, no emoji as decoration.
+- [ ] **True** — claims are accurate; no overpromising.
+- [ ] **Fits the channel** — headline ≤ 40 chars, primary ≤ 125 chars, CTA 2–4 words.
+- [ ] **Three real angles** — A/B/C test different hooks, not the same idea reworded.
+- [ ] **Signature** — punctuation signature ({{PUNCT}}) or a signature device used where it fits the format.

@@ -1,0 +1,11 @@
+{
+  "_note": "Builder/dev icon set. Inner SVG bodies for a 0 0 120 120 viewBox. Tokens: __ACCENT__ = the brand accent fill (gradient url or solid hex), __STROKE__ = the standard stroke attribute string. Substituted by brand-kit.mjs.",
+  "icon-caret": "<rect x='50' y='26' width='20' height='68' rx='4' fill='__ACCENT__'/>",
+  "icon-prompt": "<path d='M40 40 L60 60 L40 80' __STROKE__/><path d='M66 80 L88 80' __STROKE__/>",
+  "icon-terminal": "<rect x='20' y='28' width='80' height='64' rx='13' __STROKE__/><path d='M36 56 L48 64 L36 72' __STROKE__/><path d='M56 72 L72 72' __STROKE__/>",
+  "icon-code": "<path d='M50 38 L34 60 L50 82' __STROKE__/><path d='M70 38 L86 60 L70 82' __STROKE__/>",
+  "icon-braces": "<path d='M56 28 C46 28 49 55 37 60 C49 65 46 92 56 92' __STROKE__/><path d='M64 28 C74 28 71 55 83 60 C71 65 74 92 64 92' __STROKE__/>",
+  "icon-hash": "<path d='M50 30 L50 90 M70 30 L70 90 M34 50 L86 50 M34 70 L86 70' __STROKE__/>",
+  "icon-arrow": "<path d='M32 60 L82 60 M64 44 L84 60 L64 76' __STROKE__/>",
+  "icon-spark": "<path d='M60 22 C63 50 70 57 98 60 C70 63 63 70 60 98 C57 70 50 63 22 60 C50 57 57 50 60 22 Z' fill='__ACCENT__'/>"
+}

@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} — {{HEADLINE}}</title>
+{{ACCENT_ROLE_NOTE}}
+<style>
+:root{{{ROOTVARS}}}
+{{FONTS}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--fm),ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px;width:100%}
+
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.hero .bg{position:absolute;inset:0;{{BGLAYER}};z-index:0}
+/* directional scrim — compose left, breathe right (never a centered card) */
+.hero .scrim{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(96deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 46%, transparent) 50%, transparent 100%)}
+
+/* top bar */
+.bar{position:relative;z-index:3;display:flex;align-items:center;height:72px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{height:32px;width:auto;display:block}
+.brand .nm{font-family:var(--fd),system-ui,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.bar .cta{margin-left:auto}
+
+/* center block (vertically), left-aligned */
+.stage{position:relative;z-index:2;flex:1;display:flex;align-items:center}
+.block{max-width:780px}
+.eyebrow{font-family:var(--fm),monospace;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.eyebrow .s{color:var(--acc)}
+h1{font-family:var(--fd),system-ui,sans-serif;font-weight:700;font-size:clamp(48px,8.4vw,116px);line-height:.94;letter-spacing:-.025em;margin:20px 0 0}
+h1 .foc{color:var(--acc)}
+.sub{font-family:var(--fd),system-ui,sans-serif;font-size:clamp(18px,2.6vw,26px);line-height:1.4;color:var(--fg);opacity:.82;margin-top:26px;max-width:50ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:.5em;font-family:var(--fm),monospace;font-size:14px;font-weight:700;letter-spacing:.03em;
+  color:var(--bg);background:var(--acc);padding:15px 26px;border-radius:9px;border:1px solid transparent;transition:transform .18s,opacity .18s;will-change:transform}
+.btn:hover{transform:translateY(-1px);opacity:.94}
+.btn .arr{transition:transform .18s}.btn:hover .arr{transform:translateX(3px)}
+.btn.ghost{color:var(--fg);background:transparent;border:1px solid var(--line)}
+
+/* baseline strip — tnum scroll cue + kit handle */
+.foot{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;
+  padding:24px 0 30px;font-family:var(--fm),monospace;font-size:12px;letter-spacing:.04em;color:var(--dim);border-top:1px solid var(--line)}
+.foot .tn{font-variant-numeric:tabular-nums}
+.foot .scroll{display:inline-flex;align-items:center;gap:8px}
+.foot .scroll .ln{width:30px;height:1px;background:var(--acc);display:inline-block}
+@media(max-width:560px){.foot{flex-direction:column;gap:10px;align-items:flex-start}}
+</style></head>
+<body>
+
+<!-- 100vh hero — drop the kit's hero device (e.g. growth-ring stat, dapple backdrop) into .block -->
+<section class="hero">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <div class="wrap bar">
+    <a class="brand" href="#">{{LOGO}}<span class="nm">{{NAME}}</span></a>
+    <a class="btn ghost cta" href="#">{{CTA}}</a>
+  </div>
+
+  <div class="wrap stage">
+    <div class="block">
+      <div class="eyebrow">{{EYEBROW}} <span class="s">/</span></div>
+      <h1>{{HEADLINE}}</h1>
+      <p class="sub">{{SUBHEAD}}</p>
+      <div class="cta-row">
+        <a class="btn" href="#">{{CTA}} <span class="arr">→</span></a>
+        <a class="btn ghost" href="#">Learn more</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap foot">
+    <span>{{NAME}} · {{TAGLINE}}</span>
+    <span class="scroll"><span class="ln"></span> scroll <span class="tn">↓</span></span>
+  </div>
+</section>
+
+</body></html>
