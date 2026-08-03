@@ -1,6 +1,6 @@
 # Brand
 
-[![skills.sh](https://skills.sh/b/GoldLegendW80/brand)](https://skills.sh/GoldLegendW80/brand)
+[![skills.sh](https://skills.sh/b/GoldLegendW80/brand)](https://www.skills.sh/GoldLegendW80/brand/make-brand)
 
 Give your AI coding agent a brand — get **anything on-brand** back. Two agent skills for
 [skills.sh](https://www.skills.sh): **`/make-brand`** builds a complete, render-safe brand kit for any
