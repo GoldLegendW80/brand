@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, copyFi
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { textPath, centerTranslate } from './font2path.mjs';
+import { hexToRgbTriplet, cmykFromHex, contrastRatio } from '../assets/_brandcss.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => { if (v.startsWith('--')) { const nx = arr[i + 1]; a.push([v.slice(2), (nx === undefined || nx.startsWith('--')) ? true : nx]); } return a; }, []));
 const spec = JSON.parse(readFileSync(args.spec, 'utf8'));
@@ -21,12 +22,16 @@ const accents = Array.isArray(spec.palette?.accents) ? spec.palette.accents : []
 const byRole = (r) => accents.find((a) => a.role === r)?.hex;
 const ACCENT_SOLID = spec.palette?.accentSolid || byRole('focal') || byRole('data') || accents[0]?.hex || (Array.isArray(spec.gradient) ? spec.gradient[1] : '#5B8DEF');
 const accentMode = spec.accentMode || (Array.isArray(spec.gradient) ? 'gradient' : 'rationed-solids');
-const [VIO, BLU] = Array.isArray(spec.gradient) ? spec.gradient : [ACCENT_SOLID, ACCENT_SOLID];
+const [STOP_A, STOP_B] = Array.isArray(spec.gradient) ? spec.gradient : [ACCENT_SOLID, ACCENT_SOLID];
 P.accentSolid = P.accentSolid || ACCENT_SOLID;
 const DEFS = accentMode === 'gradient'
-  ? `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${VIO}"/><stop offset="1" stop-color="${BLU}"/></linearGradient>`
+  ? `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${STOP_A}"/><stop offset="1" stop-color="${STOP_B}"/></linearGradient>`
   : '';
 const ACCENT = accentMode === 'gradient' ? 'url(#g)' : ACCENT_SOLID; // the brand accent fill, mode-aware
+if (!spec.palette) console.warn('[craft] palette missing — dark #5B8DEF fallback is a slop tell');
+const hue = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b); return d ? ((mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60) : 0; };
+// ANY stop in the violet band flags it — blue(~220°)→purple is exactly the canonical banned pair
+if (accentMode === 'gradient' && [STOP_A, STOP_B].some((c) => { const h = hue(c); return h >= 240 && h <= 290; })) console.warn('[craft] gradient has a stop in the indigo/violet band — blue-to-purple is the #1 AI tell; pick different stops or rationed-solids (record any user-approved exception in category.overrides)');
 
 const svg = (vb, body, defs = DEFS) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>\n`;
 const wr = (p, s) => writeFileSync(`${A}/${p}`, s);
@@ -44,8 +49,10 @@ const mono = spec.monogram || (spec.wordmark ? spec.wordmark.first.slice(0, 2) +
 const sig = spec.punctuationSignature || (mono.includes('_') ? '_' : '');
 const mAccentIdx = sig && mono.includes(sig) ? mono.indexOf(sig) : mono.length - 1;
 const mBase = mono.slice(0, mAccentIdx), mAcc = mono.slice(mAccentIdx);
-const W1 = spec.wordmark?.first || spec.name?.split(/\s+/)[0]?.toLowerCase() || 'brand';
-const W2 = spec.wordmark?.second || spec.name?.split(/\s+/)[1]?.toLowerCase() || '';
+const wmCase = spec.wordmark?.case || 'lower'; // 'lower' (default, back-compat) | 'upper' | 'title'
+const caseFn = { upper: (s) => s.toUpperCase(), title: (s) => (s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s) }[wmCase] || ((s) => s.toLowerCase());
+const W1 = caseFn(spec.wordmark?.first || spec.name?.split(/\s+/)[0] || 'brand');
+const W2 = caseFn(spec.wordmark?.second || spec.name?.split(/\s+/)[1] || '');
 
 async function wordmark(name, firstFill, secondFill) {
   const S = 160, LS = -6;
@@ -91,9 +98,59 @@ async function lockups() {
     wr('logos/lockup-stacked.svg', svg(`0 0 ${W} 420`, tile + word(cx - (wbb.x1 + wbb.x2) / 2, wcy - (wbb.y1 + wbb.y2) / 2))); }
 }
 
+// H1 — misuse gallery: the REAL wordmark rendered 5 ways wrong on one sheet, each tile marked with an
+// outlined ✗ (stroke paths only — the render-safety contract bans <text>). Deterministic, no randomness.
+async function misuseGallery() {
+  const S = 96, LS = -4;
+  const first = await textPath(`${A}/fonts`, DISPLAY, W1, S, { letterSpacing: LS });
+  const gap = W2 ? (await textPath(`${A}/fonts`, DISPLAY, W1 + ' ', S, { letterSpacing: LS })).advance : first.advance;
+  const second = W2 ? await textPath(`${A}/fonts`, DISPLAY, W2, S, { letterSpacing: LS, x: gap }) : null;
+  const wbb = second ? union(first.bbox, second.bbox) : first.bbox;
+  const wW = wbb.x2 - wbb.x1, wH = wbb.y2 - wbb.y1;
+  // one wordmark instance, centered in a cell, with an optional per-tile transform + fill override
+  const wm = (cx, cy, { transform = '', f1 = ACCENT, f2 = P.fg } = {}) => {
+    const dx = cx - (wbb.x1 + wbb.x2) / 2, dy = cy - (wbb.y1 + wbb.y2) / 2;
+    const inner = `<path d="${first.d}" fill="${f1}"/>${second ? `<path d="${second.d}" fill="${f2}"/>` : ''}`;
+    return `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})${transform ? ' ' + transform : ''}">${inner}</g>`;
+  };
+  const CW = 520, CH = 300, COLS = 3, PADX = 40, PADY = 40, GAP = 32; // 5 tiles → 3×2 grid
+  const cell = (c, r) => ({ x: PADX + c * (CW + GAP), y: PADY + r * (CH + GAP) });
+  const scale = Math.min((CW - 120) / wW, (CH - 120) / wH); // fit the wordmark inside a tile with margin
+  const fit = `scale(${scale.toFixed(4)})`;
+  // outlined ✗ badge (two stroked diagonals) in the tile's top-right — the "wrong" mark
+  const xMark = (x, y, s = 34) => `<g stroke="${P.dim}" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9"><line x1="${x}" y1="${y}" x2="${x + s}" y2="${y + s}"/><line x1="${x + s}" y1="${y}" x2="${x}" y2="${y + s}"/></g>`;
+  const tile = (c, r, inner) => {
+    const { x, y } = cell(c, r), cx = x + CW / 2, cy = y + CH / 2;
+    return `<clipPath id="clip${c}${r}"><rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="16"/></clipPath>`
+      + `<rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="16" fill="${P.panel}"/>`
+      + `<g clip-path="url(#clip${c}${r})">${typeof inner === 'function' ? inner(cx, cy) : inner}</g>`
+      + `<rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="16" fill="none" stroke="${P.dim}" stroke-width="2" opacity="0.4"/>`
+      + xMark(x + CW - 58, y + 24);
+  };
+  // busy diagonal-stripe background (deterministic) for tile 5
+  const stripes = (x, y) => { let s = ''; for (let i = -CH; i < CW; i += 22) s += `<line x1="${x + i}" y1="${y}" x2="${x + i + CH}" y2="${y + CH}" stroke="${P.dim}" stroke-width="8" opacity="0.5"/>`; return s; };
+  const grayLo = '#6b6b6b', grayHi = '#7a7a7a'; // deliberately low-contrast gray-on-gray (recolor misuse)
+  const tiles = [
+    // 1 — stretched (non-uniform scale)
+    tile(0, 0, (cx, cy) => wm(cx, cy, { transform: `${fit} scale(1.6,1)` })),
+    // 2 — rotated -15deg
+    tile(1, 0, (cx, cy) => wm(cx, cy, { transform: `rotate(-15) ${fit}` })),
+    // 3 — drop shadow (gray offset copy behind)
+    tile(2, 0, (cx, cy) => wm(cx + 6, cy + 6, { transform: fit, f1: grayLo, f2: grayLo }) + wm(cx, cy, { transform: fit })),
+    // 4 — recolored to low-contrast gray-on-gray
+    tile(0, 1, (cx, cy) => wm(cx, cy, { transform: fit, f1: grayHi, f2: grayLo })),
+    // 5 — on a busy striped background
+    tile(1, 1, (cx, cy) => { const { x, y } = cell(1, 1); return stripes(x, y) + wm(cx, cy, { transform: fit }); }),
+  ].join('');
+  const W = PADX * 2 + COLS * CW + (COLS - 1) * GAP, H = PADY * 2 + 2 * CH + GAP;
+  // full-bleed dark canvas so gray-on-gray + shadow read as intended; defs="" (no gradient needed on this sheet)
+  wr('logos/misuse.svg', svg(`0 0 ${W} ${H}`, `<rect width="${W}" height="${H}" fill="${P.bg}"/>${tiles}`, ''));
+}
+
 const ST = `fill="none" stroke="${ACCENT}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"`;
 function stickerIcons() {
   const set = spec.icons?.set || 'default';
+  if (!spec.icons?.set) console.warn('[craft] dev icon set used by default — set spec.icons.set deliberately (default|geometric)');
   const path = `${TPL}/icons/${set}.json`;
   if (!existsSync(path)) { console.error(`brand-kit: unknown icon set "${set}" (no ${path})`); process.exit(1); }
   const ICONS = JSON.parse(readFileSync(path, 'utf8'));
@@ -121,21 +178,74 @@ function copyVendorGsap() {
 
 function designScaffold() {
   if (existsSync(`${DIR}/design.md`)) return; // never clobber an authored one
+  if (!spec.tagline) console.warn('[craft] design.md TAGLINE renders the literal placeholder "<one-paragraph voice + the core tension>" — author spec.tagline');
   let md = readFileSync(`${TPL}/design/design.tmpl.md`, 'utf8');
   const accentLine = accentMode === 'gradient'
-    ? `Gradient (the one accent): \`linear-gradient(135deg, ${VIO} 0%, ${BLU} 100%)\`. Anchor: \`${ACCENT_SOLID}\`.`
+    ? `Gradient (the one accent): \`linear-gradient(135deg, ${STOP_A} 0%, ${STOP_B} 100%)\`. Anchor: \`${ACCENT_SOLID}\`.`
     : `Rationed solids — accents used like a referee's cards, never a gradient fill. Anchor: \`${ACCENT_SOLID}\`.`;
+  // H2 — palette completeness: Role | Hex | RGB | CMYK | Use (RGB/CMYK computed; '—' on a bad hex, never crash)
   const paletteRows = [
     ['bg', P.bg, 'canvas'], ['panel', P.panel, 'cards / panels'], ['fg', P.fg, 'primary text'], ['fg-dim', P.dim, 'secondary / mono'],
     ...accents.map((a) => [a.role, a.hex, `${a.role} accent`]),
-  ].map(([k, v, u]) => `| ${k} | \`${v}\` | ${u} |`).join('\n');
-  const devicesList = (spec.signatureDevices || []).length
-    ? spec.signatureDevices.map((d, i) => `${i + 1}. **${d.name}** — ${d.role || ''}${d.visualForm ? ' — ' + d.visualForm : ''}`).join('\n')
-    : '<!-- author 3–5 signature devices, each: visual form · role · color · deterministic animation · deploy rule -->';
+  ].map(([k, v, u]) => `| ${k} | \`${v}\` | ${hexToRgbTriplet(v) || '—'} | ${cmykFromHex(v) || '—'} | ${u} |`).join('\n');
+  // H2 — WCAG contrast notes for the declared pairs; ✓ AA (4.5 body / 3 large·UI), ⚠ below. neverPair from spec.
+  const fmt = (r) => (r === null ? '—' : `${r.toFixed(2)}:1`);
+  const mark = (r) => (r === null ? '?' : r >= 4.5 ? '✓' : r >= 3 ? '✓ (large/UI only)' : '⚠');
+  const pair = (label, a, bg) => { const r = contrastRatio(a, bg); return `${label} ${fmt(r)} ${mark(r)}`; };
+  const contrastNotes = [
+    pair('fg/bg', P.fg, P.bg),
+    pair('fg/panel', P.fg, P.panel),
+    ...accents.map((a) => pair(`${a.role}/bg`, a.hex, P.bg)),
+  ].join(' · ');
+  const neverPair = Array.isArray(spec.palette?.neverPair) && spec.palette.neverPair.length
+    ? spec.palette.neverPair.map((n) => (Array.isArray(n) ? n.join(' + ') : String(n))).join(' · ')
+    : '—';
+  // H3 — numeric type scale from spec.typeScale, with sane per-tier defaults (+ warn) when absent.
+  const TS_DEFAULTS = {
+    display: { px: 72, lh: 1.05, tracking: '-0.02em', min: '40px', notes: 'display face; hero only' },
+    h1: { px: 40, lh: 1.1, tracking: '-0.01em', min: '28px', notes: 'display face' },
+    h2: { px: 28, lh: 1.2, tracking: '-0.005em', min: '20px', notes: 'display face' },
+    body: { px: 16, lh: 1.55, tracking: '0', min: '14px', notes: 'text/body face' },
+    caption: { px: 13, lh: 1.4, tracking: '0.01em', min: '11px', notes: 'mono for metadata/numbers' },
+  };
+  const ts = spec.typeScale && typeof spec.typeScale === 'object' ? spec.typeScale : null;
+  if (!ts) console.warn('[craft] spec.typeScale absent — shipping default display/h1/h2/body/caption scale; author it to own the rhythm');
+  const typeScaleRows = ['display', 'h1', 'h2', 'body', 'caption'].map((tier) => {
+    const d = TS_DEFAULTS[tier], u = { ...d, ...(ts?.[tier] || {}) };
+    return `| ${tier} | ${u.px} | ${u.lh} | ${u.tracking} | ${u.min} | ${u.notes} |`;
+  }).join('\n');
+  // H1 — logo mechanics: clear space, min size (digital px + print mm), misuse list. warn-fallback defaults.
+  const logo = spec.logo && typeof spec.logo === 'object' ? spec.logo : null;
+  if (!logo) console.warn('[craft] spec.logo absent — shipping default clear-space / min-size / misuse; author spec.logo:{clearSpace,minSize,misuse[]}');
+  const clearSpace = logo?.clearSpace || '1x monogram height';
+  const minDigital = logo?.minSize?.digitalPx ?? 24;
+  // print unit: prefer printMm; accept printIn (inches) — mirror guidelines.mjs. No-spec default 10mm.
+  const minPrintStr = logo?.minSize?.printIn != null
+    ? `${logo.minSize.printIn}in`
+    : `${logo?.minSize?.printMm ?? 10}mm`;
+  const minSizeRow = `wordmark ≥ **${minDigital}px** digital · ≥ **${minPrintStr}** print — below this, use the monogram.`;
+  // unify no-spec default misuse with guidelines.mjs (the 7 canonical misuses)
+  const DEFAULT_MISUSE = ['stretch', 'rotate', 'recolor', 'drop-shadow', 'busy-background', 'crop', 'rearrange'];
+  const misuseItems = Array.isArray(logo?.misuse) && logo.misuse.length ? logo.misuse : DEFAULT_MISUSE;
+  // gloss canonical keys to verbs so bare tokens read as prose (mirrors guidelines.mjs); free text passes through
+  const MISUSE_GLOSS = {
+    stretch: 'stretch or condense the mark (lock the aspect ratio)', rotate: 'rotate or skew the mark off its baseline',
+    recolor: 'recolor outside the palette (incl. low-contrast gray-on-gray)', 'drop-shadow': 'add a drop shadow, glow, or bevel',
+    'busy-background': 'place on a busy / low-contrast background without a solid holding shape', crop: 'crop, mask, or cut off any part of the mark',
+    rearrange: 'rearrange, resize, or re-space the lockup elements',
+  };
+  const misuseList = misuseItems.map((m, i) => `${i + 1}. Never ${typeof m === 'string' ? (MISUSE_GLOSS[m] || m) : (m.rule || m.name || m)}.`).join('\n');
+  const nDev = (spec.signatureDevices || []).length;
+  if (nDev > 0 && nDev < 3) console.warn(`[craft] only ${nDev} signature device(s) — CRAFT rubric #4 requires 3–5 across distinct modalities`);
+  const devicesList = nDev
+    ? spec.signatureDevices.map((d, i) => `${i + 1}. **${d.name}** — ${d.role || ''}${d.visualForm ? ' — ' + d.visualForm : ''}${d.trace ? ` — *trace: ${d.trace}*` : ' — *trace: MISSING (G2)*'}`).join('\n')
+    : '<!-- author 3–5 signature devices, each: visual form · role · color · deterministic animation · deploy rule · story trace -->';
   const tok = {
     NAME: spec.name || spec.id, ID: spec.id, LANG: spec.language || 'en',
     TAGLINE: spec.tagline || '<one-paragraph voice + the core tension>',
     ACCENT_LINE: accentLine, PALETTE_ROWS: paletteRows,
+    CONTRAST_NOTES: contrastNotes, NEVER_PAIR: neverPair, TYPE_SCALE_ROWS: typeScaleRows,
+    CLEAR_SPACE: clearSpace, MIN_SIZE_ROW: minSizeRow, MISUSE_LIST: misuseList,
     DISPLAY: spec.fonts?.display || (DISPLAY || '').replace(/\.woff2$/, ''), MONO: spec.fonts?.mono || (MONO || '').replace(/\.woff2$/, ''),
     WORDMARK_FIRST: W1, WORDMARK_SECOND: W2, MONOGRAM: mono, DEVICES_LIST: devicesList,
   };
@@ -151,13 +261,15 @@ await monogram('monogram', { tileFill: P.panel, tileStroke: ACCENT, base: P.fg, 
 await monogram('monogram-solid', { tileFill: ACCENT, tileStroke: null, base: P.bg, acc: P.bg });
 await monogram('monogram-white', { tileFill: 'none', tileStroke: P.fg, base: P.fg, acc: P.fg });
 await lockups();
+await misuseGallery();
 stickerIcons();
-const DEFAULT_PILLS = [['pill-live', 'LIVE', { solid: true, dot: true }], ['pill-prod', 'PROD', { solid: true, dot: true }], ['pill-shipped', 'SHIPPED', { solid: true, dot: true }], ['pill-wip', 'WIP', { solid: false }], ['pill-beta', 'BETA', { solid: false }], ['pill-new', 'NEW', { solid: false }]];
+// pills are brand-real labels only — no generic LIVE/PROD/SHIPPED/BETA fallback (that writes banned chrome into every kit, contradicts craft/anti-slop.md). Empty spec.pills → emit nothing + warn.
 const pills = Array.isArray(spec.pills) && spec.pills.length
   ? spec.pills.map((p) => [p.id || ('pill-' + String(p.label || '').toLowerCase()), p.label, { solid: !!p.solid, dot: !!p.dot }])
-  : DEFAULT_PILLS;
+  : [];
+if (!pills.length) console.warn('[craft] no spec.pills — no pills emitted; generic LIVE/PROD/SHIPPED labels are a G1 fail, author brand-real labels');
 for (const [n, l, o] of pills) await pill(n, l, o);
 copyVendorGsap();
 designScaffold();
-console.log(`brand-kit: wrote logos + stickers (${spec.icons?.set || 'default'} icons) + pills + design.md scaffold for "${spec.name || spec.id}" → ${DIR}`);
+console.log(`brand-kit: wrote logos + misuse sheet + stickers (${spec.icons?.set || 'default'} icons) + pills + design.md scaffold for "${spec.name || spec.id}" → ${DIR}`);
 console.log('next: backgrounds.mjs (patterns) · mockups.mjs · board.mjs · editorial.mjs · voice-scaffold.mjs · manifest.mjs');

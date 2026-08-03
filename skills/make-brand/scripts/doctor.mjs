@@ -29,6 +29,8 @@ const TPL = [
   'assets/icons/default.json', 'assets/patterns/_families.mjs', 'assets/mockups/_factory.mjs',
   'assets/board/board.tmpl.mjs', 'assets/design/design.tmpl.md', 'assets/voice/voice.lock.tmpl.json',
   'assets/vendor/gsap.min.js', 'assets/editorial/04-LLM-PLAYBOOK.tmpl.md', 'assets/_brandcss.mjs',
+  'assets/craft/CRAFT.md', 'assets/craft/anti-slop.md',
+  'assets/guidelines/guidelines.tmpl.md', 'assets/editorial/05-MICROCOPY.tmpl.md', 'assets/prompts/system-prompt.tmpl.md',
 ];
 const missing = TPL.filter((f) => !existsSync(`${SKILL}/${f}`));
 missing.length ? bad('bundled templates missing: ' + missing.join(', ')) : ok(`bundled template library intact (${TPL.length} checks)`);

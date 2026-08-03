@@ -8,14 +8,17 @@
 > - Voice & storytelling (editorial 03): {{VOICE_FILE}}
 > - Editorial line (00): {{LINE_FILE}}
 > - LLM playbook + no-slop gate (04): {{PLAYBOOK_FILE}}
+> **Voice exemplars:** {{EXEMPLARS_FILE}}
 > **Signature devices to deploy where natural:** {{DEVICES}}
 > **Punctuation signature:** {{PUNCT}}
+> **Banned (kit machine list):** {{BANNED}}
+> **Lead attributes for this content type:** {{LEAD_ATTRS}}
 > **Topic / what's being advertised:** {{TOPIC}}
 
 ---
 
-Three distinct variants. Vary the angle (e.g. pain, proof, curiosity), not just the wording.
-Headline ≤ 40 chars · Primary text ≤ 125 chars · CTA = 2–4 words.
+Three distinct variants. Vary the angle (pain, proof, curiosity, specificity, receipt/number, category-inversion), not just the wording. No "Tired of ...?" or "What if ...?" openers.
+Headline ≤ 40 chars · Primary text ≤ 125 chars · CTA = 2–4 words naming the actual action/deliverable — never "Learn More" / "Get Started".
 
 ## Variant A — {{A_ANGLE}}
 - **Headline:** {{A_HEADLINE}}
@@ -36,7 +39,7 @@ Headline ≤ 40 chars · Primary text ≤ 125 chars · CTA = 2–4 words.
 
 ## VALIDATE (before delivering)
 - [ ] **On-voice** — matches editorial 03 ({{VOICE_FILE}}); reads like the brand, not generic ad-speak.
-- [ ] **No AI-slop / no banned words** — none of the no-slop list ({{PLAYBOOK_FILE}}): no hype vocabulary (revolutionary, cutting-edge, seamless, supercharge, game-changing), no "limited time only" manufactured urgency, no emoji as decoration.
+- [ ] **No AI-slop / no banned words** — zero hits on (streamline, empower, supercharge, unleash, seamless, effortless, frictionless, world-class, enterprise-grade, revolutionize, unlock, elevate, game-changing; no "It's not X. It's Y." cadence; no "Find Your ..." formulas) plus the kit's own list in {{PLAYBOOK_FILE}}; no "limited time only" manufactured urgency; no emoji as decoration.
 - [ ] **True** — claims are accurate; no overpromising.
 - [ ] **Fits the channel** — headline ≤ 40 chars, primary ≤ 125 chars, CTA 2–4 words.
 - [ ] **Three real angles** — A/B/C test different hooks, not the same idea reworded.

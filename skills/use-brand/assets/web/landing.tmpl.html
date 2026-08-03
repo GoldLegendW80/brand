@@ -51,7 +51,8 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:saturate(140%) blur(8px)
 .section .lbl{font-family:var(--fm),monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
   border-bottom:1px solid var(--line);padding-bottom:12px}
 .section .lbl .s{color:var(--acc)}
-.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+/* auto-fit: 2, 3, or 4 cards all lay out correctly — the count is an authoring choice, never fixed at 3 */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:36px}
 @media(max-width:860px){.feat{grid-template-columns:1fr}}
 .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:28px 26px;
   display:flex;flex-direction:column;gap:12px;min-height:200px}
@@ -123,6 +124,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px}
   </section>
 
   <!-- FEATURES — mono eyebrows; one focal accent per card -->
+  <!-- FEATURE COUNT IS AN AUTHORING DECISION (anti-slop: the 3-up card row is a template tell).
+       Ship 2–4 cards — the count the brand board argues for. Delete or add <article> blocks; the
+       grid auto-fits. Never ship the three placeholders unedited. -->
   <section class="section" id="features"><div class="wrap">
     <div class="lbl">What you get <span class="s">/</span></div>
     <div class="feat">

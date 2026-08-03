@@ -1,15 +1,18 @@
 {
-  "_comment": "Engine-agnostic brand narration lock. voice-scaffold.mjs fills id/name/language/mode/persona from brand.spec.json. mode 'clone' needs a user reference clip + the opt-in local runtime (see VOICE-SETUP.md); mode 'tts-preset' is the zero-setup default. The output contract + captions config are universal.",
+  "_comment": "Engine-agnostic brand narration lock. voice-scaffold.mjs fills id/name/language/mode/persona from brand.spec.json. mode 'clone' needs a user reference clip + the opt-in local runtime (see VOICE-SETUP.md); mode 'tts-preset' is the zero-setup default. The output contract + caption timing are universal; captions.style is brand-governed (design.md/spec). The voice must match the register in editorial/03-VOICE-STORYTELLING.md; the default TTS voice is provisional — re-pick it before publishing; persona must not ship empty. weAreWeAreNot[] is the machine-read mirror of the We-Are/We-Are-Not table in editorial/03 §1 (each row {are, areNot}); toneDials mirrors the §1b dials (formality/energy/technicalDepth) as the BASELINE register — the resting position — while per-context modulation lives in editorial/03 §1b; toneDialsByContext is the optional machine mirror of that §1b grid, keyed by context (launch/docs/error/social/sales), empty by default. All fill from spec.voice; empty means /make-brand hasn't authored the voice layer yet.",
   "id": "brand-voice",
   "name": "Brand voice",
   "language": "en",
   "mode": "tts-preset",
   "persona": "",
+  "weAreWeAreNot": [],
+  "toneDials": { "formality": "", "energy": "", "technicalDepth": "" },
+  "toneDialsByContext": {},
   "reference_clip": null,
   "reference_notes": "",
   "synthesis_unit": "whole scene, ONE generate() call (per-sentence calls cause pitch/pace jumps)",
   "output": { "sample_rate": 24000, "channels": 1, "peak_normalize": 0.89, "format": "wav", "per_scene": "assets/audio/sNN.wav + durations.json", "duck_under_music_db": -18 },
-  "captions": { "engine": "faster-whisper", "model": "small", "word_timestamps": true, "note": "real per-word timing for karaoke; never hand-distribute" },
+  "captions": { "engine": "faster-whisper", "model": "small", "word_timestamps": true, "style": "karaoke", "note": "real per-word timing; never hand-distribute. style (karaoke | block | lower-third) is brand-governed via design.md/spec" },
   "engines": {
     "clone": {
       "engine": "chatterbox",

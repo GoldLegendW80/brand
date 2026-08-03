@@ -36,6 +36,20 @@ const allColors = [...coreColors, ...accentColors, ...gradientStops];
 const fontsList = [['display', displayStack], ['mono', monoStack]];
 if (f.hand) fontsList.push(['hand', handStack]);
 
+// Numeric type scale from the kit (spec.typeScale → ctx.typeScale): tiers with px/lh/tracking.
+// Tolerant of both {display:{px,lh,tracking}} object-map and [{tier,px,...}] array shapes.
+const tsRaw = ctx.typeScale || {};
+const tsEntries = Array.isArray(tsRaw)
+  ? tsRaw.filter((t) => t && t.tier && t.px != null).map((t) => [t.tier, t])
+  : Object.entries(tsRaw).filter(([, v]) => v && v.px != null);
+if (!tsEntries.length) console.log('note: kit declares no typeScale — no --text-* tokens emitted (author spec.typeScale in the kit for a numeric scale)');
+const tsCss = tsEntries.map(([tier, t]) => {
+  const lines = [`  --text-${tier}: ${t.px}px;`];
+  if (t.lh != null) lines.push(`  --leading-${tier}: ${t.lh};`);
+  if (t.tracking != null) lines.push(`  --tracking-${tier}: ${t.tracking};`);
+  return lines.join('\n');
+}).join('\n');
+
 const stamp = `${ctx.name} v${ctx.version} — tokens exported by /use-brand. Edit the kit, re-run; don't hand-tune.`;
 
 // ---- tokens.css : plain CSS custom properties + a small scale -------------
@@ -48,7 +62,7 @@ ${allColors.map(([k, v]) => `  --color-${k}: ${v};`).join('\n')}
   --font-display: ${displayStack};
   --font-mono: ${monoStack};
   --font-hand: ${handStack};
-  /* scale */
+${tsCss ? `  /* type scale (from the kit's numeric typeScale) */\n${tsCss}\n` : ''}  /* scale */
   --radius: 14px;
   --radius-sm: 8px;
   --radius-lg: 20px;
@@ -69,7 +83,7 @@ const themeCss = `/* ${stamp} */
 ${allColors.map(([k, v]) => `  --color-${k}: ${v};`).join('\n')}
   --font-display: ${displayStack};
   --font-mono: ${monoStack};${f.hand ? `\n  --font-hand: ${handStack};` : ''}
-  --radius: 14px;
+${tsCss}${tsCss ? '\n' : ''}  --radius: 14px;
   --spacing: 4px;
   --container-brand: 1120px;
 }
@@ -102,10 +116,17 @@ for (const [k, v] of allColors) colorTokens[k] = { $value: v, $type: 'color' };
 const fontFamilyTokens = {};
 for (const [k, v] of fontsList) fontFamilyTokens[k] = { $value: v.split(', ').map((s) => s.replace(/^'|'$/g, '')), $type: 'fontFamily' };
 const dimVal = (v) => ({ $value: v, $type: 'dimension' });
+const typeScaleTokens = {};
+for (const [tier, t] of tsEntries) {
+  typeScaleTokens[tier] = { size: dimVal(`${t.px}px`) };
+  if (t.lh != null) typeScaleTokens[tier].lineHeight = { $value: t.lh, $type: 'number' };
+  if (t.tracking != null) typeScaleTokens[tier].tracking = { $value: String(t.tracking), $type: 'dimension' };
+}
 const tokensJson = {
   $description: stamp,
   color: colorTokens,
   fontFamily: fontFamilyTokens,
+  ...(tsEntries.length ? { typeScale: typeScaleTokens } : {}),
   radius: { sm: dimVal('8px'), DEFAULT: dimVal('14px'), lg: dimVal('20px') },
   space: { 1: dimVal('4px'), 2: dimVal('8px'), 3: dimVal('12px'), 4: dimVal('20px'), 5: dimVal('32px'), 6: dimVal('52px') },
   size: { maxw: dimVal('1120px') },

@@ -9,7 +9,13 @@ engine for `{{LANG}}`:
 - **Edge-TTS** (Azure neural) — pick a `<locale>Neural` voice for the language; or
 - **Voxtral** (local MLX, CC-BY-NC).
 
-This is enough to produce a full video. Swap to a cloned voice later without changing anything else.
+**Persona-match gate**: justify the picked voice against the register in
+`editorial/03-VOICE-STORYTELLING.md` — one sentence in the lock's `reference_notes` saying why it
+fits. A voice nobody picked is a default, and defaults are the average.
+
+This is enough to produce a full video — but the stock default voice is **PROVISIONAL**: re-pick it
+to match the brand register before publishing. Swap to a cloned voice later without changing
+anything else.
 
 ## Path B — Cloned voice (opt-in, your own voice)
 `voice.lock.json.mode = "clone"`. Requires:
@@ -23,7 +29,9 @@ This is enough to produce a full video. Swap to a cloned voice later without cha
 Knobs: `exaggeration` low = calmer; `cfg` lower (~0.3) = slower/more deliberate; `temperature` lower = more stable.
 
 ## Captions (both paths)
-Word-level timing via **faster-whisper** (`model: small`, `word_timestamps: true`) for karaoke captions.
-Never hand-distribute caption timing.
+Word-level timing via **faster-whisper** (`model: small`, `word_timestamps: true`).
+Never hand-distribute caption timing — timing is the only universal part. Caption **style**
+(`karaoke` | `block` | `lower-third`) is brand-governed: set `captions.style` in the lock from
+`design.md` / the spec, never by reflex.
 
 > Persona / tone for this brand: see `editorial/03-VOICE-STORYTELLING.md`.

@@ -1,5 +1,5 @@
 {
-  "_note": "Neutral geometric icon set for non-dev brands. Inner SVG bodies for a 0 0 120 120 viewBox. Tokens: __ACCENT__ = brand accent fill, __STROKE__ = stroke attribute string. No AI-slop (no 4-point sparkle / glow).",
+  "_note": "Neutral geometric icon set for non-dev brands. Inner SVG bodies for a 0 0 120 120 viewBox. Tokens: __ACCENT__ = brand accent fill, __STROKE__ = stroke attribute string. No AI-slop (no 4-point sparkle / glow). Neutral primitives — pair with >=1 bespoke brand glyph derived from the wordmark/punctuation signature; 100% stock primitives cannot differentiate a brand.",
   "icon-dot": "<circle cx='60' cy='60' r='22' fill='__ACCENT__'/>",
   "icon-ring": "<circle cx='60' cy='60' r='30' __STROKE__/>",
   "icon-square": "<rect x='32' y='32' width='56' height='56' rx='12' __STROKE__/>",

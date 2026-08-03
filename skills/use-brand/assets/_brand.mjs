@@ -67,9 +67,12 @@ function paletteFrom(p = {}) {
 function fontsFrom(dir, typo = {}) {
   const files = typo.files || {};
   const cssRel = 'assets/fonts/fonts.css';
+  // never substitute a banned AI default (anti-slop.md TYPE) for a missing face — neutral placeholder + loud warn
+  if (!typo.display) console.warn('[craft] kit has no display font — falling back to a neutral placeholder, NOT a banned default; fix the kit');
   return {
-    display: typo.display || 'Inter', mono: typo.mono || 'IBM Plex Mono', hand: typo.hand || null,
-    files: { display: files.display || null, mono: files.mono || null, hand: files.hand || null },
+    display: typo.display || 'Display', mono: typo.mono || 'IBM Plex Mono', hand: typo.hand || null,
+    text: typo.text || null,
+    files: { display: files.display || null, mono: files.mono || null, hand: files.hand || null, text: files.text || null },
     dir: 'assets/fonts', css: existsSync(join(dir, cssRel)) ? cssRel : null,
   };
 }
@@ -102,13 +105,30 @@ function editorialFrom(dir) {
     dir: 'editorial',
     files: {
       line: pick(/00.*EDITORIAL/i), rhythm: pick(/01.*RHYTHM/i), grammar: pick(/02.*VISUAL/i),
-      voice: pick(/03.*VOICE/i), playbook: pick(/04.*PLAYBOOK/i), readme: pick(/README/i),
+      voice: pick(/03.*VOICE/i), playbook: pick(/04.*PLAYBOOK/i), microcopy: pick(/05.*MICROCOPY/i),
+      exemplars: pick(/EXEMPLARS/i), readme: pick(/README/i),
     },
   };
 }
 function stickersFrom(dir) {
   return { icons: listAssets(dir, 'stickers', /^icon-.*\.svg$/), pills: listAssets(dir, 'stickers', /^pill-.*\.svg$/) };
 }
+// per-brand preferred/prohibited vocabulary (tolerant of missing / partial shapes)
+function lexiconFrom(lx = {}) {
+  return { preferred: Array.isArray(lx.preferred) ? lx.preferred : [], prohibited: Array.isArray(lx.prohibited) ? lx.prohibited : [] };
+}
+// deferred decisions the kit still carries — each row: {question, recommendation, ...} (tolerant)
+function openQuestionsFrom(oq) { return Array.isArray(oq) ? oq : []; }
+// logo-usage spec (clear-space / min sizes / misuse list) — passed through, never invented
+function logoFrom(lg = {}) {
+  return {
+    clearSpace: lg.clearSpace || null,
+    minSize: lg.minSize && typeof lg.minSize === 'object' ? { digitalPx: lg.minSize.digitalPx ?? null, printMm: lg.minSize.printMm ?? null, printIn: lg.minSize.printIn ?? null } : null,
+    misuse: Array.isArray(lg.misuse) ? lg.misuse : [],
+  };
+}
+// numeric type scale (display/h1/h2/body/caption tiers) — passed through as given
+function typeScaleFrom(ts) { return (ts && typeof ts === 'object') ? ts : {}; }
 
 function fromManifest(m, dir) {
   return {
@@ -121,6 +141,10 @@ function fromManifest(m, dir) {
     voice: { lock: (m.voice && m.voice.lock) || null, reference_clip: (m.voice && m.voice.reference_clip) || null,
       language: (m.voice && m.voice.language) || m.language || 'en', mode: (m.voice && m.voice.mode) || null, persona: (m.voice && m.voice.persona) || null },
     editorial: editorialFrom(dir), signatureDevices: m.signature_devices || m.signatureDevices || [],
+    lexicon: lexiconFrom(m.lexicon || (m.editorial && m.editorial.lexicon)),
+    openQuestions: openQuestionsFrom(m.openQuestions || m.open_questions),
+    logo: logoFrom(m.logo), typeScale: typeScaleFrom((m.typography && m.typography.scale) || m.typeScale),
+    prompts_dir: m.prompts_dir || null, guidelines: m.guidelines || null, favicons: m.favicons || null,
     boards: m.boards || { board: existsSync(join(dir, 'brand-board.html')) ? 'brand-board.html' : null, sheet: existsSync(join(dir, 'brand-sheet.html')) ? 'brand-sheet.html' : null },
     license: m.license || {}, _source: 'brand.json',
   };
@@ -131,8 +155,8 @@ function fromSpec(spec, dir) {
     tagline: spec.tagline || '', wordmark: spec.wordmark || null, monogram: spec.monogram || null,
     punctuationSignature: spec.punctuationSignature || '',
     palette: paletteFrom({ ...spec.palette, gradient: spec.gradient, accentMode: spec.accentMode }),
-    fonts: fontsFrom(dir, { display: spec.fonts?.display, mono: spec.fonts?.mono, hand: spec.fonts?.hand,
-      files: { display: spec.fonts?.displayFile, mono: spec.fonts?.monoFile, hand: spec.fonts?.handFile } }),
+    fonts: fontsFrom(dir, { display: spec.fonts?.display, mono: spec.fonts?.mono, hand: spec.fonts?.hand, text: spec.fonts?.text,
+      files: { display: spec.fonts?.displayFile, mono: spec.fonts?.monoFile, hand: spec.fonts?.handFile, text: spec.fonts?.textFile } }),
     logos: listAssets(dir, 'logos', /\.svg$/), stickers: stickersFrom(dir),
     backgrounds: backgroundsFrom(dir, (spec.background?.families || []).map((x) => (typeof x === 'string' ? `bg-${x}` : x.name))),
     mockups: mockupsFrom(dir, spec.mockups?.devices || []),
@@ -140,6 +164,12 @@ function fromSpec(spec, dir) {
       reference_clip: spec.voice?.referenceClip || null, language: spec.voice?.language || spec.language || 'en',
       mode: spec.voice?.mode || null, persona: spec.voice?.persona || null },
     editorial: editorialFrom(dir), signatureDevices: spec.signatureDevices || [],
+    lexicon: lexiconFrom(spec.lexicon || (spec.editorial && spec.editorial.lexicon)),
+    openQuestions: openQuestionsFrom(spec.openQuestions || spec.open_questions),
+    logo: logoFrom(spec.logo), typeScale: typeScaleFrom(spec.typeScale || (spec.fonts && spec.fonts.scale) || (spec.typography && spec.typography.scale)),
+    prompts_dir: existsSync(join(dir, 'prompts')) ? 'prompts' : null,
+    guidelines: existsSync(join(dir, 'GUIDELINES.md')) ? 'GUIDELINES.md' : null,
+    favicons: existsSync(join(dir, 'assets/favicons')) ? 'assets/favicons' : null,
     boards: { board: existsSync(join(dir, 'brand-board.html')) ? 'brand-board.html' : null, sheet: existsSync(join(dir, 'brand-sheet.html')) ? 'brand-sheet.html' : null },
     license: spec.license || {}, _source: 'brand.spec.json',
   };
@@ -159,7 +189,12 @@ function fromScan(dir) {
     logos: listAssets(dir, 'logos', /\.svg$/), stickers: stickersFrom(dir),
     backgrounds: backgroundsFrom(dir, null), mockups: mockupsFrom(dir, []),
     voice: { lock: existsSync(join(dir, 'voice/voice.lock.json')) ? 'voice/voice.lock.json' : null, reference_clip: null, language: 'en', mode: null, persona: null },
-    editorial: editorialFrom(dir), signatureDevices: [], boards: {}, license: {}, _source: 'scan',
+    editorial: editorialFrom(dir), signatureDevices: [],
+    lexicon: lexiconFrom({}), openQuestions: [], logo: logoFrom({}), typeScale: {},
+    prompts_dir: existsSync(join(dir, 'prompts')) ? 'prompts' : null,
+    guidelines: existsSync(join(dir, 'GUIDELINES.md')) ? 'GUIDELINES.md' : null,
+    favicons: existsSync(join(dir, 'assets/favicons')) ? 'assets/favicons' : null,
+    boards: {}, license: {}, _source: 'scan',
   };
 }
 
@@ -181,7 +216,7 @@ export function rootVars(ctx) {
     `--acc:${p.acc}`, `--data:${p.data}`, `--alert:${p.alert}`, `--focal:${p.focal}`,
     `--line:color-mix(in srgb, ${p.fg} 12%, transparent)`,
     p.gradient.length >= 2 ? `--grad:linear-gradient(135deg, ${p.gradient[0]}, ${p.gradient[1]})` : `--grad:${p.acc}`,
-    `--fd:'${f.display}'`, `--fm:'${f.mono}'`, `--fh:'${f.hand || f.display}'`,
+    `--fd:'${f.display}'`, `--fm:'${f.mono}'`, `--fh:'${f.hand || f.display}'`, `--ft:'${f.text || f.display}'`,
   ].join(';');
 }
 export function fontsCss(ctx) {
@@ -207,6 +242,7 @@ export function faceCSS(ctx, { mode = 'inline', hrefBase = 'assets/fonts' } = {}
   add(ctx.fonts.display, ctx.fonts.files.display);
   add(ctx.fonts.mono, ctx.fonts.files.mono);
   if (ctx.fonts.files.hand) add(ctx.fonts.hand, ctx.fonts.files.hand);
+  if (ctx.fonts.files.text) add(ctx.fonts.text, ctx.fonts.files.text);
   return faces.join('');
 }
 export function pickLogo(ctx, prefer = ['lockup-horizontal', 'lockup', 'wordmark', 'monogram']) {

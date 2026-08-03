@@ -2,7 +2,7 @@
 
 ## 1. The benchmarks
 Bimodal, never flat. Target median shot **~{{MEDIAN_SHOT}}s** in bursts; narration **~{{WPM_LOW}}–{{WPM_HIGH}} WPM**.
-{{BRAND_FILL:if you teardown reference videos in your category, note their median shot / WPM / burst-lull ratio here}}
+{{BRAND_FILL:REQUIRED — record a category pacing read (median shot / WPM / burst-lull ratio from real reference videos in this category), or state explicitly why the template numbers stand}}
 
 ## 2. The five shot gears
 - **FLASH** (0.2–0.5s) — punctuation; only in bursts of 3–8, never alone.
@@ -20,7 +20,7 @@ Cuts-per-minute must pulse: bursts (30–50 cpm) around lulls (3–8 cpm); ampli
 ~57% of shots run <1s; few live in the boring 2–4s middle. **Never a flat cut rate.**
 
 ## 5. Motion never stops in holds/demos
-A held frame still moves: a ticking number, a drawing chart, a sweeping mark, a transform-only slow push.
+A held frame still moves — hold motion must be one of the brand's signature devices from design.md, never a stock counter or chart-draw.
 No filter resampling, no animated gradient fills.
 
 ## 6. Narration pace
@@ -32,5 +32,5 @@ A 0.5s cut to silence before the 3–5 biggest reveals. Used sparingly.
 
 ## 8. Transitions
 Default = **hard cut (~95%)**. Only chapter boundaries earn a focus-pull / match-cut / single clean wipe.
-Never tool-default transitions (star wipe, cube spin, glow dissolve). All motion deterministic
+Never tool-default transitions (star wipe, cube spin, glow dissolve, zoom-blur whip, particle wipe, glitch transition). All motion deterministic
 (transform / opacity / stroke-dashoffset only).

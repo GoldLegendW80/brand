@@ -9,7 +9,7 @@ import { rootVars, faceCSS } from '../_brandcss.mjs';
 const CSS = `*{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--fm),ui-monospace,monospace;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1120px;margin:0 auto;padding:56px 28px 110px}
-.eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}.eyebrow .r{color:var(--alert)}
+.microlabel{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}.microlabel .r{color:var(--alert)}
 h1{font-family:var(--fd),serif;font-weight:700;font-size:clamp(46px,8vw,104px);line-height:.92;letter-spacing:-.015em;margin:10px 0 0}
 h1 b{color:var(--focal)}
 .scrawl{font-family:var(--fh),cursive;font-size:30px;color:var(--acc);transform:rotate(-3deg);display:inline-block;margin-top:14px}
@@ -18,7 +18,7 @@ h1 b{color:var(--focal)}
 .panel{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
 .note{font-size:12.5px;color:var(--dim);margin-top:12px;line-height:1.6}
 .pal{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}@media(max-width:760px){.pal{grid-template-columns:repeat(2,1fr)}}
-.sw{border:1px solid rgba(230,232,230,.1);border-radius:14px;overflow:hidden}.sw .chip{height:84px}.sw .meta{padding:12px 14px}
+.sw{border:1px solid var(--line);border-radius:14px;overflow:hidden}.sw .chip{height:84px}.sw .meta{padding:12px 14px}
 .sw .hex{font-size:13px;color:var(--fg)}.sw .role{font-size:11px;color:var(--dim);margin-top:3px}
 .logos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:780px){.logos{grid-template-columns:1fr 1fr}}
 .lcell{border:1px solid var(--line);border-radius:14px;background:var(--bg2);min-height:128px;display:flex;align-items:center;justify-content:center;padding:22px;position:relative}
@@ -45,6 +45,14 @@ h1 b{color:var(--focal)}
 .stk{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.stk img{height:30px}.stk .ic{height:52px}
 .donts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:760px){.donts{grid-template-columns:1fr}}
 .dont{padding:14px 16px;font-size:13px;color:var(--fg);opacity:.85;display:flex;gap:10px;align-items:baseline}.dont .x{color:var(--alert);font-weight:700}
+.logodont{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:stretch}@media(max-width:780px){.logodont{grid-template-columns:1fr}}
+.logodont figure{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}.logodont .misuse{width:100%;display:block}
+.logodont figcaption{font:11px var(--fm),monospace;color:var(--dim);padding:8px 12px}
+.clearspace{border:1px solid var(--line);border-radius:14px;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;gap:12px}
+/* clear-space: dashed box padded by exactly one monogram-height (the --mh var) on every side */
+.clearspace .cs{--mh:56px;padding:var(--mh);border:2px dashed var(--acc);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.clearspace .cs img{height:var(--mh);width:auto;display:block}
+.clearspace .cscap{font:11px var(--fm),monospace;color:var(--dim);text-align:center}
 footer{margin-top:54px;font-size:11px;color:var(--dim);line-height:1.7}footer b{color:var(--fg)}`;
 
 export function writeBoards({ spec, dir, brand }) {
@@ -66,7 +74,8 @@ export function writeBoards({ spec, dir, brand }) {
     `<div class="sw"><div class="chip" style="background:${hex}"></div><div class="meta"><div class="hex">${hex}</div><div class="role">${role}</div></div></div>`).join('')}</div>
     <div class="note">${b.fg} + ${b.bg} carry most of every frame; accents are role-locked. One focal use per frame; never animate a gradient fill.</div>`;
 
-  // typography specimen
+  // typography specimen (placeholder copy on a shipped board is a G1 leak — warn loudly, still render)
+  if (!b.tagline) console.warn('[craft] placeholder copy shipped to board — author spec.tagline');
   const typeBlock = () => `<div class="type">
     <div class="panel tcard"><div class="tlab">${b.fd} — display</div>
       <div class="d-big">${spec.name || b.id}</div>
@@ -82,21 +91,34 @@ export function writeBoards({ spec, dir, brand }) {
     </div>
   </div>`;
 
-  // signature devices
+  // signature devices (3–5 required — CRAFT.md rubric #4; empty spec ships a visible warning, not a quiet note)
+  const ds = spec.signatureDevices || [];
+  if (!ds.length) console.warn('[craft] signatureDevices[] empty — 3-5 signature devices required in brand.spec.json');
+  else if (ds.length < 3) console.warn(`[craft] only ${ds.length} signature device(s) — CRAFT rubric #4 requires 3-5 across distinct modalities`);
   const devicesBlock = () => {
-    const ds = spec.signatureDevices || [];
-    if (!ds.length) return `<div class="note">No signature devices declared yet — author 3–5 in brand.spec.json.</div>`;
+    if (!ds.length) return `<div class="panel dont" style="border-color:var(--alert)"><span class="x">✕</span><span>3-5 signature devices required — author signatureDevices[] in brand.spec.json</span></div>`;
     return `<div class="dev">${ds.map((d, i) => `<div class="panel dcard"><div class="tag">${i + 1} · ${d.role || 'device'}</div><div class="nm">${d.name}</div><div class="ro">${d.visualForm || ''}${d.deployRule ? ' — ' + d.deployRule : ''}</div></div>`).join('')}</div>`;
   };
 
-  // logos (only those present)
+  // logos (only those present; gradient wordmark cell only when accentMode is 'gradient' — rationed-solids brands get no gradient slot)
   const LOGOS = [
     ['wordmark-white', 'wordmark (dark bg)', ''], ['wordmark-dark', 'wordmark (light bg)', 'light'], ['wordmark-gradient', 'wordmark · accent', ''],
     ['monogram', 'monogram', ''], ['monogram-solid', 'monogram-solid', ''], ['monogram-white', 'monogram-white', 'mid'],
     ['lockup-horizontal', 'lockup-horizontal', ''], ['lockup-stacked', 'lockup-stacked', ''],
   ];
-  const logosBlock = (A2) => `<div class="logos">${LOGOS.filter(([f]) => has(`assets/logos/${f}.svg`)).map(([f, cap, cls], i) =>
+  const logosBlock = (A2) => `<div class="logos">${LOGOS.filter(([f]) => (f !== 'wordmark-gradient' || b.accentMode === 'gradient') && has(`assets/logos/${f}.svg`)).map(([f, cap, cls], i) =>
     `<div class="lcell ${cls}"${f === 'lockup-horizontal' ? ' style="grid-column:span 2"' : ''}><img src="${A2('assets/logos/' + f + '.svg')}"><span class="cap">${cap}</span></div>`).join('')}</div>`;
+
+  // logo don'ts plate (misuse.svg from brand-kit) + clear-space diagram (dashed box = 1x monogram height)
+  const logoDontBlock = (A2) => {
+    const hasMisuse = has('assets/logos/misuse.svg'), hasMono = has('assets/logos/monogram.svg');
+    if (!hasMisuse && !hasMono) return '';
+    const clearRule = spec.logo?.clearSpace || '1x monogram height';
+    return `<div class="logodont">
+      ${hasMisuse ? `<figure><img class="misuse" src="${A2('assets/logos/misuse.svg')}"><figcaption>never — stretch · rotate · recolor · shadow · busy background</figcaption></figure>` : '<div></div>'}
+      ${hasMono ? `<div class="clearspace"><div class="cs"><img src="${A2('assets/logos/monogram.svg')}"></div><div class="cscap">clear space = ${clearRule}, all sides</div></div>` : ''}
+    </div>`;
+  };
 
   // backgrounds (baked PNGs)
   const fams = (spec.background?.families || []).map((f) => (typeof f === 'string' ? `bg-${f}` : f.name));
@@ -109,8 +131,8 @@ export function writeBoards({ spec, dir, brand }) {
   // applied 9:16
   const portrait = fams.map((n) => `assets/patterns/${n}-portrait.png`).find((p) => has(p)) || fams.map((n) => `assets/patterns/${n}.png`).find((p) => has(p));
   const appliedBlock = (A2) => `<div class="applied" style="${portrait ? `background-image:url(${A2(portrait)})` : ''}">
-    <div class="ov"><div class="top">${has('assets/logos/monogram.svg') ? `<img class="m" src="${A2('assets/logos/monogram.svg')}">` : ''}<span class="chip">LIVE</span></div>
-    <h2>${(b.tagline || b.name).replace(/(\S+)\s*$/, '<em>$1</em>')}</h2>
+    <div class="ov"><div class="top">${has('assets/logos/monogram.svg') ? `<img class="m" src="${A2('assets/logos/monogram.svg')}">` : ''}${spec.pills?.[0]?.label ? `<span class="chip">${spec.pills[0].label}</span>` : ''}</div>
+    <h2>${b.tagline || b.name}</h2>
     <div class="foot">applied · ${b.name}</div></div></div>`;
 
   // mockups
@@ -128,21 +150,22 @@ export function writeBoards({ spec, dir, brand }) {
   const icons = stickerFiles.filter((f) => f.startsWith('icon-')), pills = stickerFiles.filter((f) => f.startsWith('pill-'));
   const stkBlock = (A2) => `<div class="stk">${icons.map((f) => `<img class="ic" src="${A2('assets/stickers/' + f)}">`).join('')}${pills.map((f) => `<img src="${A2('assets/stickers/' + f)}">`).join('')}</div>`;
 
-  // don'ts
+  // don'ts — noSlop must be seeded per SKILL.md; the fallback mirrors editorial.mjs's seed list so the
+  // board and editorial 02/04 never show two different gates for the same missing field
+  if (!(spec.editorial?.noSlop && spec.editorial.noSlop.length)) console.warn('[craft] editorial.noSlop empty — SKILL.md says it is ALWAYS seeded from craft/anti-slop.md; board falls back to the shared seed list');
   const dontsArr = (spec.editorial?.noSlop && spec.editorial.noSlop.length) ? spec.editorial.noSlop : [
-    'No AI-slop: no sparkle/4-point star, glowing brain, humanoid robot, cosmos dust, neon wireframe.',
-    'One focal accent per frame. Never three co-equal color fills.',
-    'No animated gradient fills / live backdrop-filter / nondeterministic motion.',
-    'No hype/clickbait — credibility is the receipt.',
+    'sparkle / 4-point star', 'glowing brain', 'humanoid robot', 'cosmos/particle dust', 'neon wireframe', 'generic glass SaaS UI',
+    'blue→purple/indigo gradient', 'cyan glow on dark', 'Inter/Geist/Space Grotesk/Instrument Serif type', 'uppercase eyebrow pill', 'row of three feature cards', 'oversized italic-serif hero', 'Corporate Memphis figures',
   ];
   const dontsBlock = () => `<div class="donts">${dontsArr.map((d) => `<div class="panel dont"><span class="x">✕</span><span>${d}</span></div>`).join('')}</div>`;
 
   const boardBody = (mode) => { const A2 = mkA(mode); return `<div class="wrap">
-<div class="eyebrow">~/ ${b.id} ▸ brand board <span class="r">${b.sig || ''}</span></div>
+<div class="microlabel">~/ ${b.id} ▸ brand board <span class="r">${b.sig || ''}</span></div>
 <h1>${b.name}<b>${b.sig || ''}</b></h1>
 ${b.tagline ? `<div class="scrawl">${b.tagline}</div>` : ''}
 <div class="lead">${b.fd} + ${b.fm}${b.handFile ? ' + ' + b.fh : ''} · ${palRows.length} role-locked colors · the full identity, applied.</div>
 <div class="lbl">Logo system — outlined marks</div>${logosBlock(A2)}
+${logoDontBlock(A2) ? `<div class="lbl">Logo don'ts + clear space</div>${logoDontBlock(A2)}` : ''}
 <div class="lbl">Palette — role-locked</div>${paletteBlock()}
 <div class="lbl">Typography — vendored (woff2, offline)</div>${typeBlock()}
 <div class="lbl">Signature devices</div>${devicesBlock()}
@@ -154,7 +177,7 @@ ${(icons.length || pills.length) ? `<div class="lbl">Stickers</div>${stkBlock(A2
 </div>`; };
 
   const sheetBody = (mode) => { const A2 = mkA(mode); return `<div class="wrap">
-<div class="eyebrow">~/ ${b.id} ▸ brand sheet <span class="r">${b.sig || ''}</span></div>
+<div class="microlabel">~/ ${b.id} ▸ brand sheet <span class="r">${b.sig || ''}</span></div>
 <h1>${b.name}<b>${b.sig || ''}</b></h1>
 ${b.tagline ? `<div class="scrawl">${b.tagline}</div>` : ''}
 <div class="lbl">Palette</div>${paletteBlock()}

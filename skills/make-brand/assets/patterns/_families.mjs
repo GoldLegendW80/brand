@@ -16,12 +16,20 @@ export function hexToRgb(hex) {
   return `${(i >> 16) & 255},${(i >> 8) & 255},${i & 255}`;
 }
 
+// bg-luminance branch: families blend with `screen` on dark palettes, `multiply` on light ones,
+// so light-palette specs don't silently wash out. Pure function of the palette — deterministic.
+function isLight(hex) {
+  const [r, g, b] = hexToRgb(hex).split(',').map(Number);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5;
+}
+
 // resolve a palette into the fields families need: bg/fg/dim + ordered accent rgb triples
 export function resolvePalette(spec) {
   const p = spec.palette || {};
   const accents = Array.isArray(p.accents) ? p.accents.map((a) => a.hex) : [];
   const grad = Array.isArray(spec.gradient) ? spec.gradient : [];
   const accentList = (accents.length ? accents : grad.length ? grad : ['#5B8DEF']);
+  if (!p.bg || (!accents.length && !grad.length)) console.warn('[craft] background built from fallback palette — the blue-glow-on-dark default is a slop tell');
   return {
     bg: p.bg || '#08080A',
     fg: p.fg || '#F5F6F8',
@@ -52,13 +60,14 @@ function blobDrift(pal, name) {
   const key = tlKey(name);
   const a = pal.accentRgb;
   const c = [a[0] || pal.fgRgb, a[1] || a[0] || pal.fgRgb, a[2] || a[0] || pal.fgRgb, a[0] || pal.fgRgb];
+  const blend = isLight(pal.bg) ? 'multiply' : 'screen';
   return `${SCAFFOLD_HEAD(name + ' · blob-drift')}
 <style>
   html,body{margin:0;background:${pal.bg};overflow:hidden}
   #stage{position:relative;background:${pal.bg};width:1920px;height:1080px;overflow:hidden;isolation:isolate}
   .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;pointer-events:none}
-  .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 110% at 50% 46%, transparent 52%, rgba(${pal.bgRgb},.78));box-shadow:inset 0 0 280px rgba(0,0,0,.62)}
-  .blob{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform,opacity}
+  .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 110% at 50% 46%, transparent 52%, rgba(${pal.bgRgb},.78));box-shadow:inset 0 0 280px rgba(${pal.bgRgb},.62)}
+  .blob{position:absolute;border-radius:50%;mix-blend-mode:${blend};will-change:transform,opacity}
   #b1{width:64%;aspect-ratio:1;left:8%;top:-12%;filter:blur(120px);background:radial-gradient(circle,rgba(${c[0]},.14),transparent 64%)}
   #b2{width:58%;aspect-ratio:1;right:0%;bottom:-8%;filter:blur(120px);background:radial-gradient(circle,rgba(${c[1]},.13),transparent 64%)}
   #b3{width:34%;aspect-ratio:1;left:30%;top:46%;filter:blur(90px);background:radial-gradient(circle,rgba(${c[2]},.09),transparent 62%)}
@@ -91,15 +100,19 @@ ${SEEK_TAIL('tl', key)}
 // ---- night-sky: seeded canvas star field + nebula band (data accent) + DOM twinkle (opacity only) ----
 function nightSky(pal, name) {
   const key = tlKey(name);
+  if (!pal.accentRgb[0]) console.warn('[craft] background built from fallback palette — the blue-glow-on-dark default is a slop tell');
   const data = pal.accentRgb[0] || '90,140,255';
   const warm = pal.accentRgb[2] || pal.accentRgb[1] || '223,160,90';
+  const light = isLight(pal.bg);
+  const blend = light ? 'multiply' : 'screen'; // canvas composite + DOM twinkles assume dark bg otherwise
+  const star = light ? pal.fgRgb : '255,255,255'; // white stars vanish under multiply on light bg — use fg
   return `${SCAFFOLD_HEAD(name + ' · night-sky')}
 <style>
   html,body{margin:0;background:${pal.bg};overflow:hidden}
   #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:${pal.bg}}
   #cv{position:absolute;inset:0;display:block}
-  .tw{position:absolute;border-radius:50%;background:#fff;will-change:opacity}
-  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(140% 130% at 50% 42%, transparent 64%, rgba(0,0,0,.4) 100%)}
+  .tw{position:absolute;border-radius:50%;background:rgb(${star});will-change:opacity}
+  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(140% 130% at 50% 42%, transparent 64%, rgba(${pal.bgRgb},.4) 100%)}
 </style>
 <div id="stage"><canvas id="cv"></canvas></div>
 <script src="../vendor/gsap.min.js"></script>
@@ -114,7 +127,7 @@ const ctx = cv.getContext('2d');
 const rnd = mulberry32(portrait ? 1080 : 42);
 ctx.fillStyle = '${pal.bg}'; ctx.fillRect(0,0,W,H);
 function neb(x,y,r,rgb,a){ const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(1,'rgba('+rgb+',0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
-ctx.globalCompositeOperation='screen';
+ctx.globalCompositeOperation='${blend}';
 const band=[[.16,.96],[.28,.78],[.40,.60],[.50,.46],[.60,.32],[.72,.16],[.84,.04]];
 band.forEach(p=>neb(p[0]*W,p[1]*H,(0.30+rnd()*0.16)*W,'${data}',0.045+rnd()*0.05));
 neb(.46*W,.50*H,0.17*W,'${data}',0.09);
@@ -122,7 +135,7 @@ neb(.20*W,.86*H,0.16*W,'${warm}',0.025);
 ctx.globalCompositeOperation='source-over';
 function dust(x,y,r,a){ const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba(${pal.bgRgb},'+a+')'); g.addColorStop(1,'rgba(${pal.bgRgb},0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
 dust(.50*W,.46*H,0.13*W,0.5); dust(.34*W,.70*H,0.10*W,0.42); dust(.66*W,.24*H,0.09*W,0.35);
-ctx.globalCompositeOperation='screen';
+ctx.globalCompositeOperation='${blend}';
 const COUNT = portrait ? 5200 : 4600;
 for(let i=0;i<COUNT;i++){
   let x,y;
@@ -132,10 +145,10 @@ for(let i=0;i<COUNT;i++){
   const s=Math.pow(rnd(),2.5)*1.55+0.45;
   const a=0.17+Math.pow(rnd(),1.6)*0.80;
   const tt=rnd();
-  const col = tt<0.86 ? '255,255,255' : (tt<0.95 ? '${data}' : '${warm}');
+  const col = tt<0.86 ? '${star}' : (tt<0.95 ? '${data}' : '${warm}');
   ctx.fillStyle='rgba('+col+','+a.toFixed(2)+')';
   ctx.beginPath(); ctx.arc(x,y,s,0,6.2832); ctx.fill();
-  if(s>1.05&&a>0.64){ ctx.fillStyle='rgba(255,255,255,'+(a*0.22).toFixed(2)+')'; ctx.beginPath(); ctx.arc(x,y,s*2.6,0,6.2832); ctx.fill(); }
+  if(s>1.05&&a>0.64){ ctx.fillStyle='rgba(${star},'+(a*0.22).toFixed(2)+')'; ctx.beginPath(); ctx.arc(x,y,s*2.6,0,6.2832); ctx.fill(); }
 }
 ctx.globalCompositeOperation='source-over';
 const tws=[];
@@ -143,7 +156,7 @@ for(let i=0;i<(portrait?120:96);i++){ const d=document.createElement('div'); d.c
   const s=1.1+rnd()*2.4; d.style.width=s.toFixed(1)+'px'; d.style.height=s.toFixed(1)+'px';
   d.style.left=(rnd()*100).toFixed(2)+'%'; d.style.top=(rnd()*100).toFixed(2)+'%';
   const op=0.4+rnd()*0.55; d.style.opacity=op.toFixed(2);
-  if(s>2.4) d.style.boxShadow='0 0 '+(s*2).toFixed(1)+'px rgba(255,255,255,.5)';
+  if(s>2.4) d.style.boxShadow='0 0 '+(s*2).toFixed(1)+'px rgba(${star},.5)';
   stage.appendChild(d); tws.push({el:d,op:op,ph:rnd()}); }
 const vg=document.createElement('div'); vg.className='vig'; stage.appendChild(vg);
 const tl=gsap.timeline({paused:true});
@@ -156,13 +169,14 @@ ${SEEK_TAIL('tl', key)}
 function grid(pal, name) {
   const key = tlKey(name);
   const line = pal.dimRgb, accent = pal.accentRgb[0] || pal.fgRgb;
+  const blend = isLight(pal.bg) ? 'multiply' : 'screen';
   return `${SCAFFOLD_HEAD(name + ' · grid')}
 <style>
   html,body{margin:0;background:${pal.bg};overflow:hidden}
   #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:${pal.bg}}
   #cv{position:absolute;inset:0}
-  #sweep{position:absolute;top:0;bottom:0;width:36%;left:-36%;will-change:transform;mix-blend-mode:screen;background:linear-gradient(90deg,transparent,rgba(${pal.accentRgb[0] || pal.fgRgb},.06),transparent)}
-  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 120% at 50% 44%, transparent 58%, rgba(0,0,0,.45))}
+  #sweep{position:absolute;top:0;bottom:0;width:36%;left:-36%;will-change:transform;mix-blend-mode:${blend};background:linear-gradient(90deg,transparent,rgba(${pal.accentRgb[0] || pal.fgRgb},.06),transparent)}
+  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 120% at 50% 44%, transparent 58%, rgba(${pal.bgRgb},.45))}
 </style>
 <div id="stage"><canvas id="cv"></canvas><div id="sweep"></div></div>
 <script src="../vendor/gsap.min.js"></script>
@@ -194,7 +208,7 @@ function dots(pal, name) {
   html,body{margin:0;background:${pal.bg};overflow:hidden}
   #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:${pal.bg}}
   .pt{position:absolute;border-radius:50%;will-change:opacity}
-  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 120% at 50% 46%, transparent 60%, rgba(0,0,0,.42))}
+  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 120% at 50% 46%, transparent 60%, rgba(${pal.bgRgb},.42))}
 </style>
 <div id="stage"></div>
 <script src="../vendor/gsap.min.js"></script>
@@ -223,7 +237,10 @@ const GEN = { 'blob-drift': blobDrift, 'night-sky': nightSky, grid, dots };
 
 // build the dynamic-twin HTML for one family entry { name, family }
 export function dynamicTwin(pal, entry) {
-  const fam = entry.family || 'blob-drift';
+  // blob-drift is the canonical AI hero background (anti-slop.md) — allowed only as an explicit,
+  // trace-recorded choice; an unset family falls back to the neutral grid, never to blobs.
+  if (!entry.family) console.warn('[craft] background family unset — defaulting to grid (neutral); blob-drift/night-sky must be explicit, audited choices');
+  const fam = entry.family || 'grid';
   const gen = GEN[fam];
   if (!gen) throw new Error(`make-brand backgrounds: unknown family "${fam}" (have: ${FAMILY_NAMES.join(', ')})`);
   return gen(pal, entry.name || `bg-${fam}`);

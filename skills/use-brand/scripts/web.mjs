@@ -24,21 +24,26 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '
 const name = ctx.name || ctx.id || 'Brand';
 const tagline = ctx.tagline || '';
 const ph = {
-  landing: { headline: name, subhead: tagline || `What ${name} makes, and why it matters.`, cta: 'Get started', eyebrow: ctx.id || 'overview' },
-  hero:    { headline: name, subhead: tagline || `A single line that earns the scroll.`, cta: 'Get started', eyebrow: ctx.id || 'intro' },
-  page:    { headline: tagline ? name : `${name} — notes`, subhead: tagline || `A clean place to read.`, cta: 'Read more', eyebrow: `${ctx.id || 'docs'}/article` },
+  landing: { headline: name, subhead: tagline || `What ${name} makes, and why it matters.`, cta: 'Get started' },
+  hero:    { headline: name, subhead: tagline || `A single line that earns the scroll.`, cta: 'Get started' },
+  page:    { headline: tagline ? name : `${name} — notes`, subhead: tagline || `A clean place to read.`, cta: 'Read more' },
 };
 const c = ph[kind];
 const headline = a.headline || c.headline;
 const subhead  = a.subhead  || c.subhead;
 const cta      = a.cta      || c.cta;
-const eyebrow  = a.eyebrow  || c.eyebrow;
+// eyebrow is OPT-IN (the uppercase eyebrow-above-hero is an anti-slop.md tell): rendered only when
+// --eyebrow is passed — the orchestrator passes it only when the kit has a label/pill signature device.
+const eyebrow  = typeof a.eyebrow === 'string' ? a.eyebrow : '';
 
-// ---- background: data URI, or fall back to a vars-driven gradient ----------
+// ---- background: data URI, or a flat vars-driven layer ---------------------
+// gradient-wash hero only for accentMode 'gradient' kits (SKILL.md Phase 4 gate)
 const bg = bgUri(ctx);
 const bgLayer = bg
   ? `background:url(${bg}) center/cover no-repeat;`
-  : `background:radial-gradient(120% 90% at 78% 8%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 60%), linear-gradient(180deg, var(--bg2), var(--bg));`;
+  : ctx.palette.accentMode === 'gradient'
+    ? `background:radial-gradient(120% 90% at 78% 8%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 60%), linear-gradient(180deg, var(--bg2), var(--bg));`
+    : `background:linear-gradient(180deg, var(--bg2), var(--bg));`;
 
 // ---- a comment the content-author can read to deploy signature devices -----
 const devNote = ctx.signatureDevices.length
@@ -67,6 +72,16 @@ const tokens = {
   ACCENT_ROLE_NOTE,
 };
 for (const [k, v] of Object.entries(tokens)) html = html.replaceAll(`{{${k}}}`, v);
+// no --eyebrow → remove the element entirely (the documented opt-out), not an empty label
+if (!eyebrow) html = html.replace(/[ \t]*<div class="eyebrow">.*<\/div>\n?/g, '');
+// kit favicons: inject the head snippet when the kit ships one (favicons.mjs output)
+if (ctx.favicons) {
+  const headSnippet = join(ctx.dir, ctx.favicons, 'favicon-head.html');
+  try {
+    const snip = readFileSync(headSnippet, 'utf8').trim();
+    if (snip) html = html.replace('</title>', '</title>\n' + snip);
+  } catch { /* kit lists favicons dir but no head snippet — skip */ }
+}
 
 const written = [];
 const htmlPath = join(outDir, `${kind}.html`);
